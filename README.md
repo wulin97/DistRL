@@ -4,6 +4,47 @@ Code for **What Makes Distributional RL Work? Disentangling Representation, Loss
 
 [Experiment data on Hugging Face](https://huggingface.co/UoGLinWU/DistRL) · [Installation and reproduction](docs/REPRODUCING.md)
 
+## Results
+
+![TD3 attribution overview: representation, loss, and Bellman backup, with aggregate performance across 12 tasks](docs/assets/td3-overview.png)
+
+**TD3, 12 tasks:** final-return IQM is 0.748 for Huber, 0.911 for MeanCE and 0.910 for C51 (returns divided by 1,000). [Results and data](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md).
+
+<details>
+<summary><strong>TD3 learning curves — DMC and HumanoidBench (12 tasks)</strong></summary>
+
+Mean evaluation return across three training seeds; shading shows the seed range.
+
+![TD3 learning curves on all six DMC tasks](docs/assets/td3-dmc-learning-curves.png)
+
+![TD3 learning curves on all six HumanoidBench tasks](docs/assets/td3-humanoidbench-learning-curves.png)
+
+[Task data](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md) · [Paper figures](https://huggingface.co/UoGLinWU/DistRL/tree/main/reproduction/figures)
+
+</details>
+
+<details>
+<summary><strong>SAC learning curves — four tasks, four critic variants</strong></summary>
+
+Evaluation return, mean ± standard deviation across five training seeds. DMC runs use 500k vector steps; HumanoidBench runs use 1M.
+
+![SAC learning curves comparing Huber, categorical Brier, MeanCE and C51 on four tasks](docs/assets/sac-learning-curves.png)
+
+[Task data and summaries](https://huggingface.co/UoGLinWU/DistRL/blob/main/sac/README.md)
+
+</details>
+
+<details>
+<summary><strong>SuperMimic learning curves — G1 motion tracking</strong></summary>
+
+Online training return and paired MeanCE − MSE differences at horizons 16 and 32; mean ± standard deviation across five paired training seeds.
+
+![SuperMimic G1 tracking returns and paired MeanCE minus MSE differences](docs/assets/supermimic-learning-curves.png)
+
+[Logs, summaries and checkpoints](https://huggingface.co/UoGLinWU/DistRL/tree/main/supermimic/g1_tracking)
+
+</details>
+
 ## Find an experiment
 
 Data are organized as **algorithm → benchmark → task → experiment**. Each experiment includes its methods, seeds, configurations, logs and checkpoints.
