@@ -2,6 +2,7 @@
 import argparse
 import concurrent.futures
 import hashlib
+import inspect
 import json
 from pathlib import Path
 import tarfile
@@ -37,6 +38,7 @@ def extract(path, destination):
     destination.mkdir(parents=True, exist_ok=True)
     base = destination.resolve()
     with tarfile.open(path) as archive:
+        options = {'filter': 'data'} if 'filter' in inspect.signature(archive.extract).parameters else {}
         for member in archive:
             target = (base / member.name).resolve()
             if not target.is_relative_to(base):
@@ -50,7 +52,7 @@ def extract(path, destination):
                     raise ValueError('Archive link escapes destination: ' + member.name)
             elif not (member.isfile() or member.isdir()):
                 raise ValueError('Unsupported archive entry: ' + member.name)
-            archive.extract(member, base)
+            archive.extract(member, base, **options)
 
 
 def main():

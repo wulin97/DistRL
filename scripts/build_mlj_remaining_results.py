@@ -2,6 +2,7 @@
 """只读已有训练结果，重建 MLJ 稿件的 H1 长程对照和 E3 表格。"""
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 from datetime import datetime, timezone
@@ -133,7 +134,36 @@ def table(headers: list[str], rows: list[list[str]]) -> str:
     return "\\begin{tabular}{@{}" + "l" + "r" * (len(headers) - 1) + "@{}}\n\\toprule\n" + " & ".join(headers) + " \\\\\n\\midrule\n" + "\n".join(" & ".join(row) + " \\\\" for row in rows) + "\n\\bottomrule\n\\end{tabular}\n"
 
 
+def render_tables(output: dict) -> None:
+    summary, gaps = output["summary"], output["gaps"]
+    dmc_tasks, h1_tasks = tuple(TASKS)[:3], tuple(TASKS)[3:]
+    (OUT / "tables").mkdir(parents=True, exist_ok=True)
+    for metric, suffix in (("final_return", "final"), ("auc", "auc")):
+        e3_rows = []
+        for env in dmc_tasks:
+            for noise in ("0.0", "0.2"):
+                e3_rows.append([TASKS[env] + " ($\\sigma=" + noise + "$)"] + [cell(summary[env][noise][m], metric) for m in METHODS])
+        (OUT / f"tables/remaining_e3_{suffix}.tex").write_text(table(["Task / smoothing"] + [NAMES[m] for m in METHODS], e3_rows))
+        h1_rows = [[TASKS[env]] + [cell(summary[env]["0.0"][m], metric) for m in ("huber", "cat_huber", "mean_ce")] for env in h1_tasks]
+        (OUT / f"tables/remaining_h1_{suffix}.tex").write_text(table(["Task", "Huber", "Cat-Huber", "MeanCE"], h1_rows))
+    gap_rows = []
+    for env in dmc_tasks:
+        for noise in ("0.0", "0.2"):
+            values = []
+            for gap in ("gap1", "gap2", "gap3"):
+                g = gaps[env][noise][gap]
+                values.append(r"\textemdash" if g["final_return"] is None else f"${g['final_return']:+.1f}\\,/\\,{g['auc']:+.1f}$")
+            gap_rows.append([TASKS[env] + " ($\\sigma=" + noise + "$)"] + values)
+    (OUT / "tables/remaining_e3_gaps.tex").write_text(table(["Task / smoothing", "Huber $-$ MSE", "MeanCE $-$ Huber", "C51 $-$ MeanCE"], gap_rows))
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--from-cache', action='store_true', help='Render tables from remaining_results.json.')
+    args = parser.parse_args()
+    if args.from_cache:
+        render_tables(json.loads((OUT / 'remaining_results.json').read_text()))
+        return
     rows = []
     dmc_tasks = tuple(TASKS)[:3]
     h1_tasks = tuple(TASKS)[3:]
@@ -184,23 +214,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "tables").mkdir(exist_ok=True)
     (OUT / "remaining_results.json").write_text(json.dumps(output, indent=2) + "\n")
-    for metric, suffix in (("final_return", "final"), ("auc", "auc")):
-        e3_rows = []
-        for env in dmc_tasks:
-            for noise in ("0.0", "0.2"):
-                e3_rows.append([TASKS[env] + " ($\\sigma=" + noise + "$)"] + [cell(summary[env][noise][m], metric) for m in METHODS])
-        (OUT / f"tables/remaining_e3_{suffix}.tex").write_text(table(["Task / smoothing"] + [NAMES[m] for m in METHODS], e3_rows))
-        h1_rows = [[TASKS[env]] + [cell(summary[env]["0.0"][m], metric) for m in ("huber", "cat_huber", "mean_ce")] for env in h1_tasks]
-        (OUT / f"tables/remaining_h1_{suffix}.tex").write_text(table(["Task", "Huber", "Cat-Huber", "MeanCE"], h1_rows))
-    gap_rows = []
-    for env in dmc_tasks:
-        for noise in ("0.0", "0.2"):
-            values = []
-            for gap in ("gap1", "gap2", "gap3"):
-                g = gaps[env][noise][gap]
-                values.append(r"\textemdash" if g["final_return"] is None else f"${g['final_return']:+.1f}\\,/\\,{g['auc']:+.1f}$")
-            gap_rows.append([TASKS[env] + " ($\\sigma=" + noise + "$)"] + values)
-    (OUT / "tables/remaining_e3_gaps.tex").write_text(table(["Task / smoothing", "Huber $-$ MSE", "MeanCE $-$ Huber", "C51 $-$ MeanCE"], gap_rows))
+    render_tables(output)
     print(json.dumps({"summary": summary, "gaps": gaps}, indent=2))
 
 

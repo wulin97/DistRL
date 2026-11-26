@@ -53,6 +53,7 @@ Use `--list` to display matching packages, `--no-extract` to retain downloads on
 ```bash
 python scripts/download_data.py --analysis
 python scripts/build_mlj_assets.py
+python scripts/build_mlj_remaining_results.py --from-cache
 python scripts/build_appg_x_assets.py
 python scripts/build_supermimic_assets.py
 ```
