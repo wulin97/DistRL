@@ -1,0 +1,13 @@
+# 本地原环境（conda env "rl"，Python 3.9.0）的关键包版本。torch 单独从 cu128 源安装（见 README）。
+numpy==2.0.2
+gymnasium==0.29.1
+Shimmy[dm-control]==2.0.0
+dm_control==1.0.28
+dm-env==1.6
+labmaze==1.0.6
+mujoco==3.3.0
+tensorboard==2.20.0
+protobuf==6.33.6
+scipy==1.13.1
+tyro==1.0.10
+pytest
