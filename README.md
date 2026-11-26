@@ -13,11 +13,9 @@ Code for **What Makes Distributional RL Work? Disentangling Representation, Loss
 <details>
 <summary><strong>TD3 learning curves — DMC and HumanoidBench (12 tasks)</strong></summary>
 
-Mean evaluation return across three training seeds; shading shows the seed range.
+Evaluation return, mean ± standard deviation across three training seeds.
 
-![TD3 learning curves on all six DMC tasks](docs/assets/td3-dmc-learning-curves.png)
-
-![TD3 learning curves on all six HumanoidBench tasks](docs/assets/td3-humanoidbench-learning-curves.png)
+![TD3 learning curves on all 12 DMC and HumanoidBench tasks, four tasks per row](docs/assets/td3-learning-curves.png)
 
 [Task data](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md) · [Paper figures](https://huggingface.co/UoGLinWU/DistRL/tree/main/reproduction/figures)
 
