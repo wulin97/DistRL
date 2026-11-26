@@ -1,4 +1,4 @@
-"""Audit exported SAC runs and summarize evidence at a common 500k horizon.
+"""Audit the selected SAC task(s), with protocol endpoints and a common 500k window.
 
 Run with the project's Python environment. No model weights are required.
 Seed bootstrap intervals condition on these four fixed tasks; they are exploratory.
@@ -67,8 +67,8 @@ for job_id, run in sorted(export.items()):
             vals = [e.value for e in ea.Scalars(tag) if e.step >= 50000]
             audit['support'][tag] = dict(max=float(max(vals)), mean=float(np.mean(vals)))
     audits.append(audit)
-    print('Audited', len(rows), '/ 80', job_id, flush=True)
-assert len(rows) == 80
+    print('Audited', len(rows), '/', len(export), job_id, flush=True)
+assert len(rows) == 20 * len({r['task'] for r in rows})
 TASKS = sorted({r['task'] for r in rows})
 for task in TASKS:
     for variant in VARIANTS:
@@ -116,7 +116,7 @@ for snapshot in ['20261119_203107', '20261126_023349']:
             assert actual == expected, relative
             source_hash_checks[snapshot][relative] = actual
 result=dict(source_hash_checks=source_hash_checks, source_sha256=hashlib.sha256(curves_file.read_bytes()).hexdigest(),
-            protocol='80 unique task/variant/seed runs; pilot seeds reused, not independent replications; primary common horizon 500k vector steps; normalized trapezoidal AUC 100k-500k on the archived 100k grid, with a 50k-grid sensitivity analysis; 10 deterministic evaluation episodes per logged point; intervals are exploratory fixed-task independent-arm seed bootstrap (10000 resamples), not multiple-comparison adjusted.',
+            protocol=f'{len(rows)} unique task/variant/seed runs on {len(TASKS)} selected task(s); pilot seeds reused, not independent replications; common-horizon sensitivity at 500k vector steps; normalized trapezoidal AUC 100k-500k on the archived 100k grid, with a 50k-grid sensitivity analysis; 10 deterministic evaluation episodes per logged point; intervals are exploratory fixed-task independent-arm seed bootstrap (10000 resamples), not multiple-comparison adjusted. See protocol_primary for the primary endpoints.',
             config_variation=config_variation,summary=summary,comparisons=comparisons,audits=audits,
             limitations=['Archived code hashes verify local SAC, replay, targets and trainer against stage1 and final environment snapshots.',
                          'SAC implementation uses n-step reward replay with entropy only at bootstrap, not accumulated at intermediate steps.',
@@ -126,7 +126,9 @@ result=dict(source_hash_checks=source_hash_checks, source_sha256=hashlib.sha256(
                          'Support audit uses logged samples, not every replay update.'])
 (OUT/'summary.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
 colors=['#777777','#cd853f','#238b45','#2166ac']
-fig,axes=plt.subplots(2,2,figsize=(9,6),sharex=True)
+ncols = 2 if len(TASKS) > 1 else 1
+nrows = (len(TASKS) + ncols - 1) // ncols
+fig,axes=plt.subplots(nrows,ncols,figsize=(4.5*ncols,3*nrows),sharex=True,squeeze=False)
 for ax,task in zip(axes.flat,TASKS):
     for variant,color in zip(VARIANTS,colors):
         s=np.arange(50000,500001,50000)
@@ -173,7 +175,9 @@ result['protocol_primary']=primary
 result['protocol_primary_comparisons']=primary_comparisons
 result['protocol_primary_note']='Prewritten endpoints: DMC 50k-500k (50k grid); H1 100k-1M (100k grid). Common 500k and dense-grid analyses are sensitivity checks, not replacements for the protocol endpoints.'
 (OUT/'summary.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
-fig,axes=plt.subplots(2,2,figsize=(9,6))
+ncols = 2 if len(TASKS) > 1 else 1
+nrows = (len(TASKS) + ncols - 1) // ncols
+fig,axes=plt.subplots(nrows,ncols,figsize=(4.5*ncols,3*nrows),squeeze=False)
 for ax,task in zip(axes.flat,TASKS):
     end=500000 if task.startswith('dm_control') else 1000000
     steps=np.arange(50000,end+1,50000)

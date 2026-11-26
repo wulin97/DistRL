@@ -8,6 +8,8 @@ We separate the effect of categorical representation, critic loss, and distribut
 - **Results, experiment descriptions, and original artifacts:** [Hugging Face: UoGLinWU/DistRL](https://huggingface.co/UoGLinWU/DistRL).
 - **Finding the right data and script:** [reproduction guide](docs/REPRODUCING.md).
 
+Browse HF by **algorithm → benchmark family → task**. Each task contains its methods and seeds. SAC offers complete task-specific raw archives; TD3 currently offers task-specific main numeric results/configurations. Historical aggregate archives remain separate.
+
 ## Study structure
 
 | Study | Purpose | Code entry points |

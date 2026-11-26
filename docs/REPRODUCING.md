@@ -29,6 +29,10 @@ The source was checked with the existing Python 3.10 HumanoidBench environment. 
 
 ## Main TD3 experiment
 
+Start from the [TD3 task directory](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md). Each of the 12 task folders exposes its 360 final-evaluation episode rows, 12 resolved configurations and run index. These are task-specific numeric/configuration exports; the main raw logs and checkpoints remain to be added. The historical all-task numeric source is also retained.
+
+To regenerate those task indexes from the original `td3/main` numeric export, use `scripts/index_td3_main_by_task.py --main-dir <td3/main> --output-dir <release>`.
+
 Resolved run configurations in the data archive are authoritative. For example, a single MeanCE run of the main recipe is:
 
 ```bash
@@ -46,24 +50,34 @@ Repeat with the intended tasks, variants, and seeds. The logged evaluations abov
 
 ## SAC
 
-The current dataset is [sac/20261126](https://huggingface.co/UoGLinWU/DistRL/tree/main/sac/20261126). Download the archive, its `.sha256` file, and the migration record. Verify the archive before extracting:
+Choose one task in the [SAC task directory](https://huggingface.co/UoGLinWU/DistRL/blob/main/sac/README.md): `dmc/humanoid_walk`, `dmc/humanoid_run`, `humanoidbench/h1_walk`, or `humanoidbench/h1_slide`. Each task folder has all four methods × five seeds, directly browsable results/configurations, and a `runs.tar.gz` containing its 20 run logs and 60 checkpoint files.
+
+Download the task's `runs.tar.gz` and `.sha256` file, then:
 
 ```bash
-sha256sum -c appg_results_iclspiderman.ri.cmu.edu_20261126_023352.tar.gz.sha256
-mkdir -p data/sac
-# The archive contains outputs/ and appg_results/.
-tar -xzf appg_results_iclspiderman.ri.cmu.edu_20261126_023352.tar.gz -C data/sac
+sha256sum -c runs.tar.gz.sha256
+mkdir -p data/sac_task
+tar -xzf runs.tar.gz -C data/sac_task
 python scripts/analyze_sac_backbone.py \
-  --data-root data/sac --output-dir outputs/sac_analysis
+  --data-root data/sac_task --output-dir outputs/sac_task
 ```
 
-The analysis verifies the 80 selected runs against raw event logs and writes per-run CSV, bootstrap statistics, curves, and LaTeX tables. It also verifies archived source hashes against the core implementation. DMC's protocol AUC uses 50k–500k; H1 uses 100k–1M. The common 500k window is a sensitivity analysis. Pilot seeds 0–2 on two tasks are reused, not extra independent replications.
+The same analysis program accepts a single task or the historical all-task archive. It audits the raw event logs and archived source hashes, and writes per-run CSV, bootstrap statistics, curves, and LaTeX tables. Protocol AUC uses DMC 50k–500k and H1 100k–1M; the common 500k window is a sensitivity analysis. Pilot seeds on two tasks are reused, not extra replications. Single-task protocol-AUC means, SDs and seed values were checked against the all-task results; Monte Carlo bootstrap draws may differ when the selected task set changes.
+
+The historical aggregate export, including preflight/global records, is retained under [sac/archives/20261126](https://huggingface.co/UoGLinWU/DistRL/tree/main/sac/archives/20261126). It is not needed for downloading a single task. The task archives preserve `outputs/` and `appg_results/` paths internally.
+
+To regenerate the task packages from that original archive and its audited analysis outputs:
+
+```bash
+python scripts/package_sac_by_task.py --archive original_sac_results.tar.gz \
+  --analysis-dir outputs/sac_analysis --output-dir release
+```
 
 To retrain, use `train_sac.py`; the staged protocol is `experiments/sac_backbone/PROTOCOL.md`. The queue's continuation decision is specific to the original experiment; it is not required to launch an individual run directly. Its n-step target includes entropy at the bootstrap, without accumulated intermediate entropy terms.
 
 ## Mechanism and robustness results
 
-The existing [5090 result archive](https://huggingface.co/UoGLinWU/DistRL/blob/main/appg_results_icl-5090.ri.cmu.edu_20261119_001320.tar.gz) contains server-run mechanism and robustness extensions, not the full primary 12-task dataset. Use `experiments/appendix_g/PROTOCOL.md`, `README_SUPPLEMENT.md`, `scripts/build_appg_x_assets.py`, and the archive's run/configuration records to identify each contrast.
+The existing [5090 result archive](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/archives/5090_20261119/appg_results_icl-5090.ri.cmu.edu_20261119_001320.tar.gz) contains server-run mechanism and robustness extensions, not the full primary 12-task dataset. Use `experiments/appendix_g/PROTOCOL.md`, `README_SUPPLEMENT.md`, `scripts/build_appg_x_assets.py`, and the archive's run/configuration records to identify each contrast.
 
 The HF catalog includes main-matrix numeric results and configurations, and marks which original logs, checkpoints and older local results still await publication. An available server archive must not be interpreted as an all-experiments release.
 
