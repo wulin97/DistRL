@@ -9,8 +9,6 @@ NAME=results_$(hostname)_$(date +%Y%m%d_%H%M%S)
 LIST=$(mktemp)
 {
   echo results
-  echo experiments/online_tests/PROGRESS_LOG.md
-  echo experiments/sac_backbone/PROGRESS_LOG.md
   echo experiments/sac_backbone/STAGE_DECISION.json
   echo experiments/online_tests/chosen_lr.json
   ls -d outputs/runs/appg-* outputs/runs/sac-* 2>/dev/null

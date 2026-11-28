@@ -1,5 +1,5 @@
-# H1-Slide 专用环境：版本取自本地训练参照组所用的 conda env "humanoidbench"（Python 3.10）。
-# torch 单独从 cu128 源安装（5090 需要）；humanoid-bench 从 GitHub 固定 commit 安装（见 README_SUPPLEMENT.md）。
+# HumanoidBench environment (Python 3.10). Install torch separately from the CUDA 12.8 index;
+# install humanoid-bench from its pinned GitHub commit (see experiments/sac_backbone/README.md).
 numpy==1.26.4
 gymnasium==0.29.1
 dm_control==1.0.20

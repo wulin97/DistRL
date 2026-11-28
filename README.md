@@ -100,7 +100,7 @@ python scripts/build_sac_assets.py
 
 ## Repository
 
-`src/return_decomp/` contains the agents and losses; `scripts/` contains training, evaluation and analysis tools; `tests/` contains the checks; `docs/` and `experiments/` contain protocols.
+`src/return_decomp/` contains the agents and losses; `scripts/` contains training, evaluation and analysis tools; `tests/` contains the checks; `experiments/` contains the run matrices of the batched experiments; `docs/REPRODUCING.md` covers installation and reproduction.
 
 ```bash
 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -m pytest -q
