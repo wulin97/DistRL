@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""只读已有训练结果，重建 MLJ 稿件的 H1 长程对照和 E3 表格。"""
+"""只读已有训练结果，重建 论文的 H1 长程对照和 E3 表格。"""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,7 @@ from replication_reuse import MATCHED_TRAINING
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "aaa_latex/mlj_latex"
+OUT = ROOT / "paper"
 FINAL = 2_000_001
 GRID = tuple(range(100_000, 2_000_001, 100_000)) + (FINAL,)
 METHODS = ("mse", "huber", "mean_ce", "c51")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SAC 第二 backbone 的运行矩阵（PROTOCOL.md）。由 experiments/appendix_g/run_queue.py --jobs 读取。
+"""SAC 第二 backbone 的运行矩阵（PROTOCOL.md）。由 experiments/online_tests/run_queue.py --jobs 读取。
 
 阶段 1 的支撑与是否进入阶段 1，都由 decide_stage.py 按协议规则写入 STAGE_DECISION.json，这里自动读取，无需手改。
 """

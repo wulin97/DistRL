@@ -36,7 +36,7 @@ def read(run: Path):
 
 
 def main():
-    cache = json.loads((ROOT / "aaa_latex/mlj_latex/learning_curve_data.json").read_text())
+    cache = json.loads((ROOT / "paper/learning_curve_data.json").read_text())
     res = {}
     for task, methods in cache.items():
         for m in ("c51", "mean_ce"):

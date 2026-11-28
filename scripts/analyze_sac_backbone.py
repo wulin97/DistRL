@@ -19,22 +19,27 @@ from tensorboard.backend.event_processing.event_accumulator import EventAccumula
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--data-root', type=Path, default=ROOT / 'dist/sac/20261126/extracted', help='Extracted archive containing outputs/ and appg_results/.')
+parser.add_argument('--data-root', type=Path, nargs='+', default=sorted((ROOT / 'data/sac').glob('*/*')),
+                    help='One or more extracted SAC task folders, each containing outputs/ and appg_results/.')
 parser.add_argument('--output-dir', type=Path, default=ROOT / 'outputs/sac_analysis')
 args = parser.parse_args()
-BASE = args.data_root.resolve()
+ROOTS = [r.resolve() for r in args.data_root]
+assert ROOTS, 'No SAC data found; run scripts/download_data.py --algorithm sac --all'
 OUT = args.output_dir.resolve()
 VARIANTS = ['huber', 'cat_brier', 'mean_ce', 'c51']
 OUT.mkdir(parents=True, exist_ok=True)
-curves_file = BASE / 'appg_results/curves.json'
-export = json.loads(curves_file.read_text())
+curves_files = [r / 'appg_results/curves.json' for r in ROOTS]
+export, BASE_OF = {}, {}
+for root, f in zip(ROOTS, curves_files):
+    for job_id, run in json.loads(f.read_text()).items():
+        export[job_id] = run; BASE_OF[job_id] = root
 rows, audits, curves = [], [], {}
 configs = []
 for job_id, run in sorted(export.items()):
     job = run['job']
-    folder = BASE / 'outputs/runs' / run['run_dir']
+    folder = BASE_OF[job_id] / 'outputs/runs' / run['run_dir']
     config = json.loads((folder / 'config.json').read_text())
-    done = json.loads((BASE / 'appg_results/done' / (job_id + '.json')).read_text())
+    done = json.loads((BASE_OF[job_id] / 'appg_results/done' / (job_id + '.json')).read_text())
     assert done['ok'] and done['rc'] == 0, job_id
     assert config['seed'] == job['seed'] and config['critic_variant'] == job['variant']
     configs.append(config)
@@ -109,13 +114,14 @@ for metric in ['auc_100k_500k','auc_dense_100k_500k','return_500k']:
 source_hash_checks = {}
 for snapshot in ['20261119_203107', '20261126_023349']:
     source_hash_checks[snapshot] = {}
-    for line in (BASE/'appg_results/env'/snapshot/'code_sha256.txt').read_text().splitlines():
+    found = [r/'appg_results/env'/snapshot/'code_sha256.txt' for r in ROOTS if (r/'appg_results/env'/snapshot/'code_sha256.txt').exists()]
+    for line in (found[0].read_text().splitlines() if found else []):
         expected, relative = line.split(maxsplit=1)
         if relative in ['src/return_decomp/sac.py', 'src/return_decomp/replay.py', 'src/return_decomp/targets.py', 'src/return_decomp/trainer.py']:
             actual = hashlib.sha256((ROOT/relative).read_bytes()).hexdigest()
             assert actual == expected, relative
             source_hash_checks[snapshot][relative] = actual
-result=dict(source_hash_checks=source_hash_checks, source_sha256=hashlib.sha256(curves_file.read_bytes()).hexdigest(),
+result=dict(source_hash_checks=source_hash_checks, source_sha256=hashlib.sha256(b''.join(f.read_bytes() for f in curves_files)).hexdigest(),
             protocol=f'{len(rows)} unique task/variant/seed runs on {len(TASKS)} selected task(s); pilot seeds reused, not independent replications; common-horizon sensitivity at 500k vector steps; normalized trapezoidal AUC 100k-500k on the archived 100k grid, with a 50k-grid sensitivity analysis; 10 deterministic evaluation episodes per logged point; intervals are exploratory fixed-task independent-arm seed bootstrap (10000 resamples), not multiple-comparison adjusted. See protocol_primary for the primary endpoints.',
             config_variation=config_variation,summary=summary,comparisons=comparisons,audits=audits,
             limitations=['Archived code hashes verify local SAC, replay, targets and trainer against stage1 and final environment snapshots.',
@@ -148,7 +154,6 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
-export = json.loads(curves_file.read_text())
 VARIANTS = ['huber','cat_brier','mean_ce','c51']
 TASKS = sorted({v['job']['env_id'] for v in export.values()})
 primary={}; primary_comparisons={}

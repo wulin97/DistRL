@@ -1,14 +1,14 @@
 #!/bin/bash
 # 补充实验（g1b_x）开跑前检查：Humanoid-Run 用 DMC 环境，H1-Slide 用 H1 环境。
-# 用法：PYTHON=<DMC 环境 python> H1_PYTHON=<H1 环境 python> bash experiments/appendix_g/preflight_supplement.sh
+# 用法：PYTHON=<DMC 环境 python> H1_PYTHON=<H1 环境 python> bash experiments/online_tests/preflight_supplement.sh
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 PY=${PYTHON:-python}; H1=${H1_PYTHON:?需要设置 H1_PYTHON}
 export MUJOCO_GL=${MUJOCO_GL:-egl} OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 mkdir -p appg_results/preflight_supplement
 echo "== 1/4 环境快照（两个环境）"
-PYTHON=$PY bash experiments/appendix_g/env_snapshot.sh
-PYTHON=$H1 bash experiments/appendix_g/env_snapshot.sh
+PYTHON=$PY bash experiments/online_tests/env_snapshot.sh
+PYTHON=$H1 bash experiments/online_tests/env_snapshot.sh
 echo "== 2/4 H1 环境：torch / sm_120 / humanoid-bench commit"
 $H1 - <<'PY'
 import torch, os, subprocess, humanoid_bench

@@ -5,8 +5,8 @@
 - tables/trunk_tasks.tex：五个任务上 CE-Trunk / CE-Trunk-Ctrl / Brier-aux 的 AUC 对比（§5.1）
 - tables/split_tasks.tex：head/trunk 拆分在 Humanoid-Run、H1-Slide 上的结果（附录 G）
 - tables/ranking_trunk.tex：1M 补充 checkpoint 的动作排序 τ（附录 E）
-- outputs/appg_x_summary.json：正文引用的全部数字
-差值均为 seed bootstrap 95% 区间（与 analyze_appg.py 同一随机种子）。
+- outputs/trunk_split_summary.json：正文引用的全部数字
+差值均为 seed bootstrap 95% 区间（与 analyze_online_tests.py 同一随机种子）。
 """
 import csv
 import json
@@ -16,13 +16,14 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "experiments/appendix_g"))
-from analyze_appg import boot_diff  # noqa: E402
+sys.path.insert(0, str(ROOT / "experiments/online_tests"))
+from analyze_online_tests import boot_diff  # noqa: E402
 
 RES = ROOT / "outputs/server_returns/appg_5090_20261119/appg_results/curves.json"
-TAB = ROOT / "aaa_latex/mlj_latex/tables"
+TAB = ROOT / "paper/tables"
+TAB.mkdir(parents=True, exist_ok=True)
 curves = json.loads(RES.read_text())
-cache = json.loads((ROOT / "aaa_latex/mlj_latex/learning_curve_data.json").read_text())
+cache = json.loads((ROOT / "paper/learning_curve_data.json").read_text())
 GRID = list(range(100_000, 1_000_001, 100_000))
 
 
@@ -110,7 +111,7 @@ for name, stage, refs in (("Humanoid-Run", "appg-g1b-split-humanoid-run",
                            {m: csv_col(REP, m, "auc", range(5)) for m in ("mean_ce", "cat_brier")}),
                           ("H1-Slide", "appg-g1b-split-h1-slide", None)):
     if refs is None:
-        # H1-Slide 的 5-seed 复现实验参照（与 analyze_appg.py 相同来源）
+        # H1-Slide 的 5-seed 复现实验参照（与 analyze_online_tests.py 相同来源）
         H1REP = "outputs/cross_task_replication/rep_h15/runs.csv"
         refs = {m: csv_col(H1REP, m, "auc", range(5)) for m in ("mean_ce", "cat_brier")}
     bc = new(stage, "split_brier_head_ce_trunk", "auc_100k_500k")
@@ -176,7 +177,7 @@ for name, env in (("H1-Walk", "h1hand-walk"), ("H1-Run", "h1hand-run"), ("H1-Sli
 lines += [r"\bottomrule", r"\end{tabular}"]
 (TAB / "ranking_trunk.tex").write_text("\n".join(lines) + "\n")
 
-(ROOT / "outputs/appg_x_summary.json").write_text(json.dumps(summary, indent=1))
+(ROOT / "outputs/trunk_split_summary.json").write_text(json.dumps(summary, indent=1))
 print(json.dumps(summary, indent=1))
 
 # ---- 附录：各组 AUC 均值 ± SD ----

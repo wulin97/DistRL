@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """本地分析：读取服务器带回的附录 G 结果包，与本地 E1 参照组（Adam、c=1、seeds 0–4）对比，按 PROTOCOL.md 输出报告。
 
-  python experiments/appendix_g/analyze_appg.py <结果包.tar.gz 或已解压目录> [--out docs/APPG_RESULTS.md]
+  python experiments/online_tests/analyze_online_tests.py <结果包.tar.gz 或已解压目录> [--out docs/ONLINE_TESTS_RESULTS.md]
 
 参照组 AUC 来自 outputs/factorial_e1_brier/takeoff_runs.csv 与 outputs/gradient_paths/takeoff_runs.csv，
 口径与服务器上的 curves.py 相同（50k–500k 梯形积分 / 450k）。区间为两组 seed 独立重采样的 bootstrap 95% 区间。
@@ -75,11 +75,11 @@ def summary_row(label, g):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results", type=Path)
-    ap.add_argument("--out", type=Path, default=ROOT / "docs" / "APPG_RESULTS.md")
+    ap.add_argument("--out", type=Path, default=ROOT / "docs" / "ONLINE_TESTS_RESULTS.md")
     args = ap.parse_args()
     curves, ref = load_results(args.results), reference()
     vals = lambda g: [v[0] for v in g.values()]
-    L = ["# 附录 G 结果（由 analyze_appg.py 生成）", "",
+    L = ["# 附录 G 结果（由 analyze_online_tests.py 生成）", "",
          f"结果来源：`{args.results}`；参照组：本地 E1（Adam，c=1，seeds 0–4）。AUC = 50k–500k 归一化 AUC。", ""]
 
     # pilot
@@ -143,7 +143,7 @@ def main():
 
     # x_trunk：CE-Trunk / CE-Trunk-Ctrl 在 H1 任务上，1M 预算，AUC = 100k–1M（100k 网格）
     if any(r["job"]["stage"].startswith("appg-x-trunk-1m-") for r in curves.values()):
-        cache = json.loads((ROOT / "aaa_latex/mlj_latex/learning_curve_data.json").read_text())
+        cache = json.loads((ROOT / "paper/learning_curve_data.json").read_text())
         grid = list(range(100_000, 1_000_001, 100_000))
         auc1m = lambda c: sum((c[str(a)] + c[str(b)]) * (b - a) / 2 for a, b in zip(grid[:-1], grid[1:])) / (grid[-1] - grid[0])
         L += ["", "## x_trunk：CE-Trunk 在 HumanoidBench 上（Adam，1M；AUC = 100k–1M）", "",
@@ -186,7 +186,7 @@ def main():
                     "CE-Trunk": csv_ref("outputs/cross_task_replication/rep_dmc5/runs.csv", "p1_ce_aux", "auc", SEEDS),
                     "CE-Trunk-Ctrl": new("appg-x-trunkctrl-humanoid-run", "p1_huber_aux", "auc_100k_500k"),
                     "Huber": csv_ref("outputs/cross_task_replication/rep_dmc5/runs.csv", "huber", "auc", SEEDS)})]
-        cache = json.loads((ROOT / "aaa_latex/mlj_latex/learning_curve_data.json").read_text())
+        cache = json.loads((ROOT / "paper/learning_curve_data.json").read_text())
         grid = list(range(100_000, 1_000_001, 100_000))
         auc1m = lambda c: sum((c[str(a)] + c[str(b)]) * (b - a) / 2 for a, b in zip(grid[:-1], grid[1:])) / (grid[-1] - grid[0])
         for tag, env in (("h1-run", "h1hand-run-v0"), ("h1-walk", "h1hand-walk-v0"), ("h1-slide", "h1hand-slide-v0")):

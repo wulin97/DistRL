@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""生成 MLJ 稿件的 teaser（研究问题与核心发现）和 overview（研究设计）示意图。
+"""生成 论文的 teaser（研究问题与核心发现）和 overview（研究设计）示意图。
 
-数值均从已冻结的结果文件读取；样式沿用 build_mlj_assets.py。
+数值均从已冻结的结果文件读取；样式沿用 build_paper_assets.py。
 """
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
-import build_mlj_assets as A
+import build_paper_assets as A
 
 INK, MUTED, PANEL = "#222222", "#666666", "#f4f4f4"
 
@@ -104,7 +104,7 @@ def overview():
     pw, gap, top, bot = 1.59, .17, H - .02, .02
     xs = [.02 + i * (pw + gap) for i in range(3)]
     heads = [r"Q1\enspace Where is the gain?", r"Q2\enspace Which component?", r"Q3\enspace How does CE help?"]
-    foots = [(r"\S4.2", r"12 tasks, 4 methods, 3 seeds"),
+    foots = [(r"\S4.2, \S4.6--4.7", r"12 tasks; SAC and model-based"),
              (r"\S4.3--4.4", r"3 tasks, 5--10 seeds, early AUC"),
              (r"\S3.4, \S5", r"theory, interventions, probes")]
     for x, h, (sec, f) in zip(xs, heads, foots):
@@ -154,6 +154,8 @@ def main():
     norm = A.load("outputs/robust_final_eval/normalization_sensitivity.json")
     teaser(e0, norm)
     overview()
+    import build_schematics  # 科学示意图风格的版本，覆盖上面的旧版 teaser / overview
+    build_schematics.main()
     print("schematics generated")
 
 

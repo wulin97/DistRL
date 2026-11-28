@@ -18,7 +18,8 @@ MUJOCO_LOG.TXT
 # Public source repository: experiment artifacts live on Hugging Face.
 dist/
 appg_results/
-aaa_latex/
+paper/
+data/
 *.pt
 *.pth
 *.tar

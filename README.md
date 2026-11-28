@@ -51,7 +51,7 @@ Data are organized as **algorithm → benchmark → task → experiment**. Each 
 | --- | --- | --- |
 | Main attribution and loss controls | `train.py` | [TD3 tasks](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md) |
 | Gradient routing | `src/return_decomp/gradient_paths.py` | TD3 task → `gradient_routing` |
-| Optimizer and reward scaling | `experiments/appendix_g/` | TD3 task → `optimizer` / `reward_scaling` |
+| Optimizer and reward scaling | `experiments/online_tests/` | TD3 task → `optimizer` / `reward_scaling` |
 | Fixed-data probes and action ranking | `scripts/run_fixed_data_correction.py`, `scripts/action_ranking_probe.py` | [Analysis data](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/analysis/README.md) |
 | SAC attribution | `train_sac.py` | [SAC tasks](https://huggingface.co/UoGLinWU/DistRL/blob/main/sac/README.md) |
 | SuperMimic | `scripts/build_supermimic_assets.py` | [G1 tracking](https://huggingface.co/UoGLinWU/DistRL/tree/main/supermimic/g1_tracking) |
@@ -77,10 +77,18 @@ Regenerate the paper's figures and tables:
 
 ```bash
 python scripts/download_data.py --analysis
-python scripts/build_mlj_assets.py
-python scripts/build_mlj_remaining_results.py --from-cache
-python scripts/build_appg_x_assets.py
+python scripts/build_paper_assets.py
+python scripts/build_remaining_results.py --from-cache
+python scripts/build_trunk_split_assets.py
 python scripts/build_supermimic_assets.py
+python scripts/build_reader_examples.py
+python scripts/build_schematics.py
+python scripts/build_mechanism_schematic.py
+
+# SAC tables and curves
+python scripts/download_data.py --algorithm sac --all
+python scripts/analyze_sac_backbone.py
+python scripts/build_sac_assets.py
 ```
 
 ## Conventions

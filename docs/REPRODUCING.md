@@ -4,15 +4,15 @@
 
 Use Python 3.10. The recorded environments are listed in:
 
-- DMC: `experiments/appendix_g/requirements-appg.txt`
-- HumanoidBench: `experiments/appendix_g/requirements-h1.txt`
+- DMC: `experiments/online_tests/requirements-online-tests.txt`
+- HumanoidBench: `experiments/online_tests/requirements-h1.txt`
 - SuperMimic: the lockfiles in its [source archive](https://huggingface.co/UoGLinWU/DistRL/tree/main/supermimic/g1_tracking)
 
 For DMC, install PyTorch, the DMC package list with the Shimmy line removed, and then Shimmy separately:
 
 ```bash
 python -m pip install torch==2.8.0
-python -c "from pathlib import Path; p=Path('experiments/appendix_g/requirements-appg.txt'); Path('/tmp/distrl-dmc-requirements.txt').write_text(chr(10).join(x for x in p.read_text().splitlines() if not x.lower().startswith('shimmy')))"
+python -c "from pathlib import Path; p=Path('experiments/online_tests/requirements-online-tests.txt'); Path('/tmp/distrl-dmc-requirements.txt').write_text(chr(10).join(x for x in p.read_text().splitlines() if not x.lower().startswith('shimmy')))"
 python -m pip install -r /tmp/distrl-dmc-requirements.txt
 python -m pip install --no-deps 'Shimmy[dm-control]==2.0.0'
 python -m pip install matplotlib
@@ -52,13 +52,21 @@ Use `--list` to display matching packages, `--no-extract` to retain downloads on
 
 ```bash
 python scripts/download_data.py --analysis
-python scripts/build_mlj_assets.py
-python scripts/build_mlj_remaining_results.py --from-cache
-python scripts/build_appg_x_assets.py
+python scripts/build_paper_assets.py
+python scripts/build_remaining_results.py --from-cache
+python scripts/build_trunk_split_assets.py
 python scripts/build_supermimic_assets.py
+python scripts/build_reader_examples.py
+python scripts/build_schematics.py
+python scripts/build_mechanism_schematic.py
+
+# SAC tables and curves
+python scripts/download_data.py --algorithm sac --all
+python scripts/analyze_sac_backbone.py
+python scripts/build_sac_assets.py
 ```
 
-Outputs are written to `aaa_latex/mlj_latex/figures/` and `tables/`. Figure builders require matplotlib, scipy and a LaTeX installation.
+Outputs are written to `paper/figures/` and `paper/tables/`. Figure builders require matplotlib, scipy and a LaTeX installation.
 
 ## Train and evaluate
 

@@ -6,7 +6,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 PY=${PYTHON:-python}; H1=${H1_PYTHON:?需要设置 H1_PYTHON}
 export MUJOCO_GL=${MUJOCO_GL:-egl} OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 mkdir -p appg_results/preflight_sac
-echo "== 1/5 环境快照"; PYTHON=$PY bash experiments/appendix_g/env_snapshot.sh; PYTHON=$H1 bash experiments/appendix_g/env_snapshot.sh
+echo "== 1/5 环境快照"; PYTHON=$PY bash experiments/online_tests/env_snapshot.sh; PYTHON=$H1 bash experiments/online_tests/env_snapshot.sh
 echo "== 2/5 GPU 与 torch"
 for P in $PY $H1; do $P - <<'PY'
 import torch

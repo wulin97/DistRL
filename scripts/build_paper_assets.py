@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""只读已完成结果，生成 MLJ 表格、矢量图及输入哈希。"""
+"""只读已完成结果，生成 论文表格、矢量图及输入哈希。"""
 import argparse
 import csv
 import hashlib
@@ -10,11 +10,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
-from build_mlj_remaining_results import curve_from_events
+from build_remaining_results import curve_from_events
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "aaa_latex/mlj_latex"
+OUT = ROOT / "paper"
 FIG, TAB = OUT/"figures", OUT/"tables"
+FIG.mkdir(parents=True, exist_ok=True); TAB.mkdir(parents=True, exist_ok=True)
 SOURCES = {}
 METHODS = ("mse","huber","mean_ce","c51")
 NAMES = {"mse":"MSE","huber":"Huber","cat_huber":"Cat-Huber","cat_brier":"Brier",
@@ -61,6 +62,8 @@ def task(t):
 
 def short(t): return task(t).split(" ",1)[1]
 
+def curve_title(t): return short(t) if t.startswith("dm_control/") else "H1-"+short(t)
+
 def math(s): return "$"+s+"$"
 
 def ci(lo,hi,n): return r"\,{\scriptsize$[%.*f,%.*f]$}"%(n,lo,n,hi)
@@ -87,8 +90,53 @@ def table(name,headers,data,groups=None):
         lines.append(" & ".join(map(str,r))+r" \\")
     (TAB/(name+".tex")).write_text("\n".join(lines+[r"\bottomrule",r"\end{tabular}"])+"\n")
 
+# 正文数据图统一坐标框高度：按 \linewidth 排版后，主坐标框高度 = FRAME_RATIO × 版心宽
+FRAME_RATIO = .32
+FRAME_FIGS = {"reader_examples", "e0_iqm_poi", "loss_decomposition_auc", "supermimic", "gradient_paths",
+              "probe_summary", "online_tests", "action_ranking"}
+
+def fit_frame(fig, ratio=FRAME_RATIO):
+    """迭代调整图高，使最高的坐标框高度 / 裁剪后图宽 = ratio（不含上下文字）。"""
+    for _ in range(10):
+        fig.canvas.draw(); r = fig.canvas.get_renderer()
+        w = fig.get_tightbbox(r).width
+        h = max(a.get_window_extent(r).height for a in fig.axes if a.axison) / fig.dpi
+        err = ratio * w - h
+        if abs(err) < .003: break
+        fig.set_figheight(fig.get_figheight() + err)
+
 def save(fig,name):
+    if name in FRAME_FIGS: fit_frame(fig)
     fig.savefig(FIG/(name+".pdf"),bbox_inches="tight",pad_inches=.02); plt.close(fig)
+
+def curve_grid(panels, methods, name, xlabel, ylabel=r"Return / 1000", ncol=4):
+    """学习曲线网格：每行四个任务，统一线宽、色带、刻度和顶部图例。
+    panels: [(title, {method: (x, mean, lo, hi)})]"""
+    from matplotlib.ticker import MaxNLocator, StrMethodFormatter
+    nrow = (len(panels) + ncol - 1) // ncol
+    ph, top, bot = .9, .38, .36                  # 每行坐标框高度、顶部图例、底部 x 标签（英寸）
+    gap = .4
+    H = top + nrow * ph + (nrow - 1) * gap + bot
+    fig, axes = plt.subplots(nrow, ncol, figsize=(TEXTWIDTH, H), squeeze=False,
+                             gridspec_kw=dict(left=.085, right=.99, top=1 - top / H, bottom=bot / H,
+                                              wspace=.3, hspace=gap / ph))
+    for ax, (title, data) in zip(axes.flat, panels):
+        for m in methods:
+            x, mu, lo, hi = data[m]
+            ax.fill_between(x, lo, hi, color=COLORS[m], alpha=.14, lw=0, zorder=2)
+            ax.plot(x, mu, color=COLORS[m], lw=1.1, label=NAMES[m], zorder=3)
+        ax.set_title(title, fontsize=7.8, pad=3)
+        ax.set_xlim(0, max(x))
+        ax.xaxis.set_major_locator(MaxNLocator(4, steps=[1, 2.5, 5, 10])); ax.yaxis.set_major_locator(MaxNLocator(5, steps=[1, 2, 2.5, 5, 10]))
+        ax.xaxis.set_major_formatter(StrMethodFormatter("{x:g}")); ax.yaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
+        ax.tick_params(labelsize=6.4, pad=2)
+    for ax in axes.flat[len(panels):]: ax.set_visible(False)
+    for ax in axes[-1, :]: ax.set_xlabel(xlabel, fontsize=7, labelpad=1.5)
+    for ax in axes[:, 0]: ax.set_ylabel(ylabel, fontsize=7, labelpad=2)
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=len(methods), frameon=False, fontsize=7.3,
+               bbox_to_anchor=(.53, 1.0), handlelength=2.2, columnspacing=1.8)
+    save(fig, name)
 
 def errorbar(ax,x,r,color,horizontal=False,marker="o",size=4.2):
     v=r["estimate"]; lo,hi=r["ci95"]; err=[[v-lo],[hi-v]]
@@ -276,7 +324,7 @@ def main():
     # 更新步采样点为 0,5,10,25,50,100,200,400：用 log(1+u/5) 横轴让采样点均匀展开，
     # Q 误差跨一个多数量级，用对数纵轴。
     fwd=lambda u: np.log1p(np.maximum(u,0)/5); inv=lambda z: 5*np.expm1(z)
-    fig,axes=plt.subplots(2,2,figsize=(TEXTWIDTH,3.0),sharex=True,constrained_layout=True)
+    fig,axes=plt.subplots(2,2,figsize=(TEXTWIDTH,2.45),sharex=True,constrained_layout=True)
     fig.get_layout_engine().set(h_pad=.02,w_pad=.03,hspace=.03,wspace=.05)
     for j,(probe,label) in enumerate(zip(probes,("Cat-Huber initialization","MeanCE initialization"))):
         for i in range(2):
@@ -295,7 +343,7 @@ def main():
         axes[1,j].set_ylim(-.03,.65); axes[1,j].set_xlim(0,520)
         axes[1,j].set_xticks([0,5,25,100,400]); axes[1,j].set_xticklabels(["0","5","25","100","400"])
         axes[1,j].xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-    axes[0,0].set_ylabel(r"Held-out $|\widehat Q-y|$"); axes[1,0].set_ylabel(r"Target overlap $p^\top m$")
+    axes[0,0].set_ylabel(r"$|\widehat Q-y|$"); axes[1,0].set_ylabel(r"$p^\top m$")
     h,l=axes[0,0].get_legend_handles_labels()
     fig.legend(h,l,loc="outside upper center",ncol=3,frameon=False,handlelength=2.4,columnspacing=2)
     save(fig,"fixed_data_correction")
@@ -341,7 +389,7 @@ def main():
     ax.set_yscale("log"); ax.set_ylim(.4,12); ax.set_yticks([.5,1,2,5,10]); ax.set_yticklabels(["0.5","1","2","5","10"])
     ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     style_cat(ax,["Cat-Huber\n/ MeanCE","Brier\n/ MeanCE"]); ax.set_xlim(-.6,1.6)
-    ax.set_ylabel("Q-error ratio (tuned step sizes)"); ax.set_title(r"(a) Conditioning: $>1$ means CE corrects better")
+    ax.set_ylabel("Q-error ratio (tuned step sizes)"); ax.set_title(r"(a) Conditioning ($>1$: CE better)")
     from matplotlib.lines import Line2D
     h=[Line2D([],[],ls="",marker="o",mfc=OPT_COL["sgd"],mec=OPT_COL["sgd"],ms=4),
        Line2D([],[],ls="",marker="o",mfc="white",mec="#7a7a7a",ms=4)]
@@ -469,26 +517,22 @@ def main():
     record(cache_path)
     cache=json.loads(cache_path.read_text())
     grid=list(range(100_000,2_000_001,100_000)); x=np.array(grid)/1e6
-    for family,ts in (("dmc",e0["tasks"][:6]),("h1",e0["tasks"][6:])):
-        fig,axes=plt.subplots(3,2,figsize=(TEXTWIDTH,5.6),sharex=True,sharey=True,constrained_layout=True)
-        fig.get_layout_engine().set(h_pad=.03,w_pad=.03,hspace=.03,wspace=.03)
-        for ax,t in zip(axes.flat,ts):
-            for m in METHODS:
-                ys=np.array([[r["curve"][str(k)] for k in grid] for r in cache[t][m]])/1000
-                ax.fill_between(x,ys.min(0),ys.max(0),color=COLORS[m],alpha=.15,lw=0)
-                ax.plot(x,ys.mean(0),color=COLORS[m],label=NAMES[m],lw=1.6 if m in ("mean_ce","c51") else 1.25)
-            ax.set_title(short(t)); ax.set(ylim=(0,1.05),xlim=(0,2.0),xticks=[0,.5,1,1.5,2])
-        for ax in axes[-1,:]: ax.set_xlabel("Vector environment steps (millions)")
-        for ax in axes[:,0]: ax.set_ylabel(r"Return ($\times 10^3$)")
-        h,l=axes[0,0].get_legend_handles_labels()
-        fig.legend(h,l,loc="outside upper center",ncol=4,frameon=False,handlelength=2.4,columnspacing=2)
-        save(fig,"learning_curves_"+family)
+    panels=[]
+    for t in e0["tasks"]:
+        d={}
+        for m in METHODS:
+            ys=np.array([[r["curve"][str(k)] for k in grid] for r in cache[t][m]])/1000
+            d[m]=(x,ys.mean(0),ys.min(0),ys.max(0))
+        panels.append((curve_title(t),d))
+    curve_grid(panels,METHODS,"learning_curves","Vector steps (M)")
     (OUT/"assets_manifest.json").write_text(json.dumps({
-        "generator":"scripts/build_mlj_assets.py","sources_sha256":SOURCES,
+        "generator":"scripts/build_paper_assets.py","sources_sha256":SOURCES,
         "figures":sorted(p.name for p in FIG.glob("*.pdf")),
         "tables":sorted(p.name for p in TAB.glob("*.tex")),
         "probe_overlap":"target_support_mass_all is dot(p, target), not mass on target support",
         "uncertainty":"training seeds; fixed selected tasks"},indent=2)+"\n")
-    print("MLJ assets generated",flush=True)
+    import build_paper_figures  # 正文结果图的统一版本，覆盖上面的旧版同名图
+    build_paper_figures.main()
+    print("Paper assets generated",flush=True)
 
 if __name__=="__main__": main()

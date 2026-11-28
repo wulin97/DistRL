@@ -2,8 +2,8 @@
 """可移植的附录 G 训练队列。
 
 用法（在包根目录）：
-  python experiments/appendix_g/run_queue.py --phase pilot --gpus 0 --per-gpu 2
-  python experiments/appendix_g/run_queue.py --phase g1b g2 --gpus 0 --per-gpu 2
+  python experiments/online_tests/run_queue.py --phase pilot --gpus 0 --per-gpu 2
+  python experiments/online_tests/run_queue.py --phase g1b g2 --gpus 0 --per-gpu 2
 
 - 每个 job 一个子进程：python train.py <args> --output-dir outputs，CUDA_VISIBLE_DEVICES 绑定到一张卡。
 - 完成判定：子进程返回 0 且 stdout 有 “Run completed:”；写 appg_results/done/<id>.json。已完成的 job 自动跳过，

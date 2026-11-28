@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
-import build_mlj_assets as A
+import build_paper_assets as A
 
 ROOT = Path(__file__).resolve().parents[1]
 SUM = ROOT / "outputs/supermimic_5seed/summaries"
@@ -106,10 +106,10 @@ axr.legend(handles=[Line2D([], [], color=col["mse"], lw=1.2, label="MSE"),
                     Line2D([], [], color="#555555", lw=1.0, ls=ls[32], label="$H=32$")],
            frameon=False, fontsize=6, loc="lower right", ncol=2, handlelength=1.8, columnspacing=.8)
 axr.set_ylim(0, 45); axr.set_xlabel("Iteration (k)"); axr.set_ylabel("Online training return")
-axr.set_title("Training return", fontsize=8)
+axr.set_title("(a) Training return", fontsize=8.2)
 axd.axhline(0, color="#999999", lw=.6, ls="--", zorder=1)
 axd.set_ylim(-4, 4.5); axd.set_xlabel("Iteration (k)"); axd.set_ylabel("MeanCE $-$ MSE")
-axd.set_title("Paired difference", fontsize=8)
+axd.set_title("(b) Paired difference", fontsize=8.2)
 axd.legend(frameon=False, fontsize=6.5, loc="upper right")
 A.save(fig, "supermimic")
 print(json.dumps({k: {H: round(v[H]["mean"], 4) for H in (16, 32)} for k, v in summary.items() if k != "interaction_16_minus_32"}, indent=1))

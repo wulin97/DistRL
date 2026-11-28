@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """从 TensorBoard 事件文件读取评估曲线并计算 AUC（与论文 E1 相同：50k–500k 梯形积分 / 450k）。
 
-  python experiments/appendix_g/curves.py            # 汇总所有已完成 job，写 appg_results/curves.json
+  python experiments/online_tests/curves.py            # 汇总所有已完成 job，写 appg_results/curves.json
 """
 from __future__ import annotations
 

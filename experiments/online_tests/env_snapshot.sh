@@ -18,6 +18,6 @@ for i in range(torch.cuda.device_count()):
 print("arch_list", torch.cuda.get_arch_list())
 EOF
 # 代码指纹：确认服务器上跑的就是打包时的代码
-find src train.py experiments/appendix_g -type f \( -name '*.py' -o -name '*.sh' -o -name '*.md' -o -name '*.json' \) \
+find src train.py experiments/online_tests -type f \( -name '*.py' -o -name '*.sh' -o -name '*.md' -o -name '*.json' \) \
   ! -path '*/__pycache__/*' -print0 | sort -z | xargs -0 sha256sum > "$D/code_sha256.txt"
 echo "环境快照已写入 $D"

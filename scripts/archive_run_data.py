@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""为 MLJ 稿件整理完整输出快照的可读索引、数值轨迹和校验清单。"""
+"""为 论文整理完整输出快照的可读索引、数值轨迹和校验清单。"""
 from __future__ import annotations
 
 import csv
@@ -9,12 +9,12 @@ import json
 from pathlib import Path
 import shutil
 
-from build_mlj_remaining_results import curve_from_events
+from build_remaining_results import curve_from_events
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MLJ = ROOT / "aaa_latex" / "mlj_latex"
-DATA = MLJ / "data"
+paper = ROOT / "paper"
+DATA = paper / "data"
 RAW = DATA / "raw_outputs"
 CURATED = DATA / "curated"
 INDEX = DATA / "index"
@@ -44,7 +44,7 @@ def source_run_id(value: str) -> str:
 
 
 def included_run_ids() -> tuple[set[str], set[str]]:
-    curves = json.loads((MLJ / "learning_curve_data.json").read_text())
+    curves = json.loads((paper / "learning_curve_data.json").read_text())
     primary = {source_run_id(row["run"])
                for task in curves.values() for method in task.values() for row in method}
     if len(primary) != 144:
@@ -57,7 +57,7 @@ def included_run_ids() -> tuple[set[str], set[str]]:
         "cross_task_replication/rep_h15/runs.csv",
     ):
         used.update(source_run_id(row["run_dir"]) for row in read_rows(RAW / source))
-    remaining = json.loads((MLJ / "remaining_results.json").read_text())
+    remaining = json.loads((paper / "remaining_results.json").read_text())
     used.update(source_run_id(row["run_dir"])
                 for row in remaining["runs"] if row.get("complete") and row.get("run_dir"))
     used.update(path.parent.name for path in
@@ -175,8 +175,8 @@ def evaluation_episodes() -> dict[str, int]:
 
 def evaluation_curves(runs: list[dict], used: set[str]) -> dict[str, int]:
     # 主实验和长程补跑已有逐 seed 数值；只扫描剩余短程实验的事件文件。
-    primary_data = json.loads((MLJ / "learning_curve_data.json").read_text())
-    remaining_data = json.loads((MLJ / "remaining_results.json").read_text())
+    primary_data = json.loads((paper / "learning_curve_data.json").read_text())
+    remaining_data = json.loads((paper / "remaining_results.json").read_text())
     curves: dict[str, dict[int, float]] = {}
     origins: dict[str, str] = {}
     for task in primary_data.values():
@@ -224,7 +224,7 @@ def evaluation_curves(runs: list[dict], used: set[str]) -> dict[str, int]:
 def copy_derived() -> None:
     DERIVED.mkdir(parents=True, exist_ok=True)
     for name in ("assets_manifest.json", "learning_curve_data.json", "remaining_results.json"):
-        shutil.copy2(MLJ / name, DERIVED / name)
+        shutil.copy2(paper / name, DERIVED / name)
 
 
 def verify_raw_copy() -> dict[str, int]:
@@ -250,7 +250,7 @@ def hash_file(path: Path) -> str:
 
 
 def verify_paper_input_hashes() -> int:
-    manifest = json.loads((MLJ / "assets_manifest.json").read_text())
+    manifest = json.loads((paper / "assets_manifest.json").read_text())
     sources = manifest["sources_sha256"]
     for source, expected in sources.items():
         if not source.startswith("outputs/"):
@@ -277,7 +277,7 @@ def file_manifest() -> int:
 
 def main() -> None:
     if not RAW.is_dir():
-        raise FileNotFoundError("先执行: rsync -a outputs/ aaa_latex/mlj_latex/data/raw_outputs/")
+        raise FileNotFoundError("先执行: rsync -a outputs/ paper/data/raw_outputs/")
     INDEX.mkdir(parents=True, exist_ok=True)
     CURATED.mkdir(parents=True, exist_ok=True)
     raw_counts = verify_raw_copy()

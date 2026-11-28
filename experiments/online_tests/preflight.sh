@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 PY=${PYTHON:-python}
 mkdir -p appg_results/preflight
-echo "== 1/5 环境快照"; PYTHON=$PY bash experiments/appendix_g/env_snapshot.sh
+echo "== 1/5 环境快照"; PYTHON=$PY bash experiments/online_tests/env_snapshot.sh
 echo "== 2/5 GPU 与 torch（5090 需要 torch>=2.7 且 arch_list 含 sm_120）"
 $PY - <<'EOF'
 import torch
@@ -22,7 +22,7 @@ env = make_env("dm_control/humanoid-walk-v0", 0, 0, False, "")()
 obs, _ = env.reset(seed=0); obs, r, *_ = env.step(env.action_space.sample()); print("env ok", obs.shape, float(r))
 EOF
 echo "== 4/5 单元测试（不含慢速冒烟）"
-$PY -m pytest -q -p no:cacheprovider tests/test_appendix_g.py -k "not smoke" 2>&1 | tail -3
+$PY -m pytest -q -p no:cacheprovider tests/test_online_tests.py -k "not smoke" 2>&1 | tail -3
 echo "== 5/5 GPU 短训练：每种新配置 3000 步，并测速"
 for extra in "--critic-variant mean_ce --critic-optimizer sgd --critic-lr 0.3" \
              "--critic-variant split_brier_head_ce_trunk" \

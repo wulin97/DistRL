@@ -94,13 +94,13 @@ def main():
     args = parser.parse_args()
     root, out = args.project_root.resolve(), args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    local_index = {r['run_id']: r for r in csv.DictReader((root / 'aaa_latex/mlj_latex/data/index/run_index.csv').open())}
+    local_index = {r['run_id']: r for r in csv.DictReader((root / 'paper/data/index/run_index.csv').open())}
     bases = [root / 'outputs', root / 'outputs/appg_server_results/icl-5090_20261115_075119/outputs', root / 'outputs/server_returns/appg_5090_20261119/outputs']
     bases += [root / 'outputs/appg_server_results/icl-5090_20261115_075119/appg_results/preflight/outputs', root / 'outputs/server_returns/appg_5090_20261119/appg_results/preflight_supplement/outputs']
     rows, groups, covered = [], {}, set()
     ids = set()
     cached_curves = {}
-    for r in csv.DictReader((root / 'aaa_latex/mlj_latex/data/curated/evaluation_curves.csv').open()):
+    for r in csv.DictReader((root / 'paper/data/curated/evaluation_curves.csv').open()):
         cached_curves.setdefault(r['run_id'], {})[int(r['vector_step'])] = float(r['mean_return_10ep'])
     server_completed = set()
     for base in bases[1:]:
@@ -155,9 +155,9 @@ def main():
             if group[kind]:
                 jobs.append((key, kind, folder / (kind + '.tar.gz'), group[kind]))
     residual = [p for p in (root / 'outputs').rglob('*') if p.is_file() and p not in covered and '__pycache__' not in p.parts and p.suffix not in {'.pyc', '.lock', '.pid'}]
-    residual += list((root / 'aaa_latex/mlj_latex').glob('*.json'))
-    residual += [p for directory in ['curated', 'index', 'derived'] for p in (root / 'aaa_latex/mlj_latex/data' / directory).glob('*') if p.is_file()]
-    residual += [root / 'aaa_latex/mlj_latex/data/archive_summary.json']
+    residual += list((root / 'paper').glob('*.json'))
+    residual += [p for directory in ['curated', 'index', 'derived'] for p in (root / 'paper/data' / directory).glob('*') if p.is_file()]
+    residual += [root / 'paper/data/archive_summary.json']
     jobs.append((('reproduction', '', ''), 'analysis', out / 'reproduction/analysis_inputs.tar.gz', residual))
     packages = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:

@@ -17,7 +17,7 @@ from tensorboard.backend.event_processing.event_accumulator import EventAccumula
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "experiments/appendix_g"))
+sys.path.insert(0, str(ROOT / "experiments/online_tests"))
 from curves import RES, summarize  # noqa: E402
 
 sys.path.insert(0, str(HERE))
