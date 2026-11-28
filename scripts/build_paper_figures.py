@@ -224,7 +224,7 @@ def main():
     e1runs = A.rows("outputs/factorial_e1_brier/takeoff_runs.csv")
     pruns = A.rows("outputs/gradient_paths/takeoff_runs.csv")
     repruns = [A.rows(f"outputs/cross_task_replication/{p}/runs.csv") for p in ("rep_dmc5", "rep_h15")]
-    appg = json.loads((ROOT / "outputs/appg_server_results/icl-5090_20261115_075119/appg_results/curves.json").read_text())
+    appg = json.loads((ROOT / "outputs/online_tests/results/curves.json").read_text())
     refs = {}
     for f in ("outputs/factorial_e1_brier/takeoff_runs.csv", "outputs/gradient_paths/takeoff_runs.csv"):
         for r in A.rows(f):

@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 PY=${PYTHON:-python}; H1=${H1_PYTHON:?需要设置 H1_PYTHON}
 export MUJOCO_GL=${MUJOCO_GL:-egl} OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-mkdir -p appg_results/preflight_sac
+mkdir -p results/preflight_sac
 echo "== 1/5 环境快照"; PYTHON=$PY bash experiments/online_tests/env_snapshot.sh; PYTHON=$H1 bash experiments/online_tests/env_snapshot.sh
 echo "== 2/5 GPU 与 torch"
 for P in $PY $H1; do $P - <<'PY'
@@ -33,7 +33,7 @@ for spec in "$PY dm_control/humanoid-walk-v0 huber" "$PY dm_control/humanoid-wal
   set -- $spec; start=$(date +%s)
   $1 train_sac.py --critic-variant $3 --env-id $2 --total-timesteps 3000 --learning-starts 1000 --eval-frequency 3000 \
      --eval-episodes 1 --v-min -10 --v-max 40 --no-track --experiment-stage preflight-sac \
-     --output-dir appg_results/preflight_sac/outputs | tail -1
+     --output-dir results/preflight_sac/outputs | tail -1
   echo "   用时 $(( $(date +%s) - start )) s : $2 $3"
 done
 echo "SAC preflight 全部通过。"

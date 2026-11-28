@@ -6,9 +6,9 @@
   python experiments/online_tests/run_queue.py --phase g1b g2 --gpus 0 --per-gpu 2
 
 - 每个 job 一个子进程：python train.py <args> --output-dir outputs，CUDA_VISIBLE_DEVICES 绑定到一张卡。
-- 完成判定：子进程返回 0 且 stdout 有 “Run completed:”；写 appg_results/done/<id>.json。已完成的 job 自动跳过，
+- 完成判定：子进程返回 0 且 stdout 有 “Run completed:”；写 results/done/<id>.json。已完成的 job 自动跳过，
   中断后重跑同一命令即可续跑。失败的 job 不会自动重试，重跑命令会再次尝试，并保留失败的日志与 run 目录。
-- 全过程写入 appg_results/ledger.jsonl（start / end / interrupted，含时间、主机、GPU、返回码、耗时、run 目录）。
+- 全过程写入 results/ledger.jsonl（start / end / interrupted，含时间、主机、GPU、返回码、耗时、run 目录）。
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
-RES = ROOT / "appg_results"
+RES = ROOT / "results"
 
 
 def log_event(**event):

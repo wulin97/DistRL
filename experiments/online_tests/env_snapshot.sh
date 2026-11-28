@@ -1,8 +1,8 @@
 #!/bin/bash
-# 记录运行环境（每次开跑前、以及换机器/换环境后都执行一次）。输出到 appg_results/env/<时间戳>/
+# 记录运行环境（每次开跑前、以及换机器/换环境后都执行一次）。输出到 results/env/<时间戳>/
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 PY=${PYTHON:-python}
-D=appg_results/env/$(date +%Y%m%d_%H%M%S); mkdir -p "$D"
+D=results/env/$(date +%Y%m%d_%H%M%S); mkdir -p "$D"
 hostname > "$D/hostname.txt"; date > "$D/date.txt"; uname -a > "$D/uname.txt"
 nvidia-smi > "$D/nvidia-smi.txt" 2>&1
 nvidia-smi --query-gpu=index,name,driver_version,memory.total,compute_cap --format=csv > "$D/gpus.csv" 2>&1

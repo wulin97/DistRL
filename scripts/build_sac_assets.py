@@ -2,7 +2,7 @@
 """SAC attribution tables and learning curves, in the paper's shared style.
 
 Inputs: outputs/sac_analysis/summary.json (written by analyze_sac_backbone.py) and the per-run
-evaluation curves in data/sac/<suite>/<task>/appg_results/curves.json (scripts/download_data.py --algorithm sac --all).
+evaluation curves in data/sac/<suite>/<task>/results/curves.json (scripts/download_data.py --algorithm sac --all).
 Outputs: paper/tables/sac_auc.tex, paper/tables/sac_differences.tex, paper/figures/sac_learning_curves.pdf
 """
 import json
@@ -15,7 +15,7 @@ import build_paper_assets as A
 ROOT = Path(__file__).resolve().parents[1]
 summary = json.loads((ROOT / "outputs/sac_analysis/summary.json").read_text())
 export = {}
-for f in sorted((ROOT / "data/sac").glob("*/*/appg_results/curves.json")):
+for f in sorted((ROOT / "data/sac").glob("*/*/results/curves.json")):
     export.update(json.loads(f.read_text()))
 assert export, "No SAC curves found; run scripts/download_data.py --algorithm sac --all"
 

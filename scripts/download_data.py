@@ -34,24 +34,12 @@ def download(package, cache):
     return package, path
 
 
-# Archive members written before the repository layout was finalized are mapped to it here.
-PATH_MAP = {'aaa_latex/mlj_latex/': 'paper/', 'outputs/appg_x_summary.json': 'outputs/trunk_split_summary.json'}
-
-
-def remap(name):
-    for old, new in PATH_MAP.items():
-        if name.startswith(old):
-            return new + name[len(old):]
-    return name
-
-
 def extract(path, destination):
     destination.mkdir(parents=True, exist_ok=True)
     base = destination.resolve()
     with tarfile.open(path) as archive:
         options = {'filter': 'data'} if 'filter' in inspect.signature(archive.extract).parameters else {}
         for member in archive:
-            member.name = remap(member.name)
             target = (base / member.name).resolve()
             if not target.is_relative_to(base):
                 raise ValueError('Archive path escapes destination: ' + member.name)

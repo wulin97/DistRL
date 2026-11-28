@@ -39,7 +39,7 @@ def load_results(path: Path) -> dict:
         with tarfile.open(path) as t:
             t.extractall(tmp)
         path = tmp
-    return json.loads((path / "appg_results" / "curves.json").read_text())
+    return json.loads((path / "results" / "curves.json").read_text())
 
 
 def group(curves, stage, variant):

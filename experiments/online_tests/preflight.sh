@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 PY=${PYTHON:-python}
-mkdir -p appg_results/preflight
+mkdir -p results/preflight
 echo "== 1/5 环境快照"; PYTHON=$PY bash experiments/online_tests/env_snapshot.sh
 echo "== 2/5 GPU 与 torch（5090 需要 torch>=2.7 且 arch_list 含 sm_120）"
 $PY - <<'EOF'
@@ -31,7 +31,7 @@ for extra in "--critic-variant mean_ce --critic-optimizer sgd --critic-lr 0.3" \
   start=$(date +%s)
   $PY train.py $extra --env-id dm_control/humanoid-walk-v0 --total-timesteps 3000 --learning-starts 1000 \
       --eval-frequency 3000 --eval-episodes 1 --no-track --experiment-stage preflight \
-      --output-dir appg_results/preflight/outputs | tail -1
+      --output-dir results/preflight/outputs | tail -1
   echo "   用时 $(( $(date +%s) - start )) s : $extra"
 done
 echo "preflight 全部通过。把上面 5/5 的单次用时记到 PROGRESS_LOG.md，用于估计 --per-gpu。"

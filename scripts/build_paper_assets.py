@@ -408,7 +408,7 @@ def main():
     save(fig,"probe_summary")
 
     # ---------------- 图：附录 G 在线检验（服务器结果 + 本地 E1 参照，seeds 0–4） ----------------
-    APPG=ROOT/"outputs/appg_server_results/icl-5090_20261115_075119/appg_results/curves.json"
+    APPG=ROOT/"outputs/online_tests/results/curves.json"
     record(APPG); appg=json.loads(APPG.read_text())
     def appg_auc(stage,variant):
         return [r["auc_50k_500k"] for r in appg.values() if r["job"]["stage"]==stage and r["job"]["variant"]==variant]

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments/online_tests"))
 from analyze_online_tests import boot_diff  # noqa: E402
 
-RES = ROOT / "outputs/server_returns/appg_5090_20261119/appg_results/curves.json"
+RES = ROOT / "outputs/trunk_split_tasks/results/curves.json"
 TAB = ROOT / "paper/tables"
 TAB.mkdir(parents=True, exist_ok=True)
 curves = json.loads(RES.read_text())

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """从 TensorBoard 事件文件读取评估曲线并计算 AUC（与论文 E1 相同：50k–500k 梯形积分 / 450k）。
 
-  python experiments/online_tests/curves.py            # 汇总所有已完成 job，写 appg_results/curves.json
+  python experiments/online_tests/curves.py            # 汇总所有已完成 job，写 results/curves.json
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from tensorboard.backend.event_processing.event_accumulator import EventAccumula
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-RES = ROOT / "appg_results"
+RES = ROOT / "results"
 GRID = list(range(50_000, 500_001, 50_000))
 GRID_100K = list(range(100_000, 500_001, 100_000))  # 论文中 Humanoid-Run / H1-Slide 的口径
 GRID_1M = list(range(100_000, 1_000_001, 100_000))   # x_trunk（1M 预算）的口径

@@ -14,7 +14,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "outputs/robust_final_eval/summary.json"
-OUT = ROOT / "aaa_latex/return_decomp_new/figures/e0_iqm_poi.pdf"
+OUT = ROOT / "paper/figures/e0_iqm_poi.pdf"
 GROUPS = (("all12", "All 12 tasks"), ("dmc6", "DMC (6)"), ("h1_6", "H1Hand (6)"))
 METHODS = (("mse", "MSE"), ("huber", "Huber"), ("mean_ce", "MeanCE"), ("c51", "C51"))
 GAPS = (("huber_over_mse", "Huber−MSE"),

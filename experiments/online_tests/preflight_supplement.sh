@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 PY=${PYTHON:-python}; H1=${H1_PYTHON:?需要设置 H1_PYTHON}
 export MUJOCO_GL=${MUJOCO_GL:-egl} OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-mkdir -p appg_results/preflight_supplement
+mkdir -p results/preflight_supplement
 echo "== 1/4 环境快照（两个环境）"
 PYTHON=$PY bash experiments/online_tests/env_snapshot.sh
 PYTHON=$H1 bash experiments/online_tests/env_snapshot.sh
@@ -28,7 +28,7 @@ for spec in "$PY dm_control/humanoid-run-v0 split_brier_head_ce_trunk" "$H1 h1ha
   set -- $spec; start=$(date +%s)
   $1 train.py --critic-variant $3 --env-id $2 --total-timesteps 3000 --learning-starts 1000 --eval-frequency 3000 \
      --eval-episodes 1 --v-min -10 --v-max 40 --no-track --experiment-stage preflight-x \
-     --output-dir appg_results/preflight_supplement/outputs | tail -1
+     --output-dir results/preflight_supplement/outputs | tail -1
   echo "   用时 $(( $(date +%s) - start )) s : $2 $3"
 done
 echo "补充 preflight 全部通过。"

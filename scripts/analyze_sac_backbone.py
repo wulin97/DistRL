@@ -20,7 +20,7 @@ from tensorboard.backend.event_processing.event_accumulator import EventAccumula
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--data-root', type=Path, nargs='+', default=sorted((ROOT / 'data/sac').glob('*/*')),
-                    help='One or more extracted SAC task folders, each containing outputs/ and appg_results/.')
+                    help='One or more extracted SAC task folders, each containing outputs/ and results/.')
 parser.add_argument('--output-dir', type=Path, default=ROOT / 'outputs/sac_analysis')
 args = parser.parse_args()
 ROOTS = [r.resolve() for r in args.data_root]
@@ -28,7 +28,7 @@ assert ROOTS, 'No SAC data found; run scripts/download_data.py --algorithm sac -
 OUT = args.output_dir.resolve()
 VARIANTS = ['huber', 'cat_brier', 'mean_ce', 'c51']
 OUT.mkdir(parents=True, exist_ok=True)
-curves_files = [r / 'appg_results/curves.json' for r in ROOTS]
+curves_files = [r / 'results/curves.json' for r in ROOTS]
 export, BASE_OF = {}, {}
 for root, f in zip(ROOTS, curves_files):
     for job_id, run in json.loads(f.read_text()).items():
@@ -39,7 +39,7 @@ for job_id, run in sorted(export.items()):
     job = run['job']
     folder = BASE_OF[job_id] / 'outputs/runs' / run['run_dir']
     config = json.loads((folder / 'config.json').read_text())
-    done = json.loads((BASE_OF[job_id] / 'appg_results/done' / (job_id + '.json')).read_text())
+    done = json.loads((BASE_OF[job_id] / 'results/done' / (job_id + '.json')).read_text())
     assert done['ok'] and done['rc'] == 0, job_id
     assert config['seed'] == job['seed'] and config['critic_variant'] == job['variant']
     configs.append(config)
@@ -114,7 +114,7 @@ for metric in ['auc_100k_500k','auc_dense_100k_500k','return_500k']:
 source_hash_checks = {}
 for snapshot in ['20261119_203107', '20261126_023349']:
     source_hash_checks[snapshot] = {}
-    found = [r/'appg_results/env'/snapshot/'code_sha256.txt' for r in ROOTS if (r/'appg_results/env'/snapshot/'code_sha256.txt').exists()]
+    found = [r/'results/env'/snapshot/'code_sha256.txt' for r in ROOTS if (r/'results/env'/snapshot/'code_sha256.txt').exists()]
     for line in (found[0].read_text().splitlines() if found else []):
         expected, relative = line.split(maxsplit=1)
         if relative in ['src/return_decomp/sac.py', 'src/return_decomp/replay.py', 'src/return_decomp/targets.py', 'src/return_decomp/trainer.py']:

@@ -5,10 +5,10 @@ PY=${PYTHON:-python}
 CKPT=1; [ "$1" = "--no-ckpt" ] && CKPT=0
 $PY experiments/online_tests/curves.py || echo "WARN: curves.json 生成失败，仍打包原始事件文件"
 PYTHON=$PY bash experiments/online_tests/env_snapshot.sh > /dev/null
-NAME=appg_results_$(hostname)_$(date +%Y%m%d_%H%M%S)
+NAME=results_$(hostname)_$(date +%Y%m%d_%H%M%S)
 LIST=$(mktemp)
 {
-  echo appg_results
+  echo results
   echo experiments/online_tests/PROGRESS_LOG.md
   echo experiments/sac_backbone/PROGRESS_LOG.md
   echo experiments/sac_backbone/STAGE_DECISION.json
