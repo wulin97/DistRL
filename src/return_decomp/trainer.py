@@ -195,6 +195,13 @@ def train(config: TrainConfig) -> Path:
     target_actor.load_state_dict(actor.state_dict())
     for critic, target_critic in zip(critics, target_critics):
         target_critic.load_state_dict(critic.state_dict())
+    if config.init_checkpoint:
+        blob = torch.load(config.init_checkpoint, map_location=device, weights_only=True)
+        actor.load_state_dict(blob["actor"])
+        target_actor.load_state_dict(blob.get("target_actor", blob["actor"]))
+        for index, (critic, target_critic) in enumerate(zip(critics, target_critics), start=1):
+            critic.load_state_dict(blob[f"critic{index}"])
+            target_critic.load_state_dict(blob.get(f"target_critic{index}", blob[f"critic{index}"]))
 
     actor_optimizer = optim.Adam(actor.parameters(), lr=config.actor_lr)
     critic_parameters = list(critics[0].parameters()) + list(critics[1].parameters())
@@ -223,7 +230,7 @@ def train(config: TrainConfig) -> Path:
 
     try:
         for step in range(config.total_timesteps):
-            if step < config.learning_starts:
+            if step < config.learning_starts and not config.init_checkpoint:
                 actions = np.asarray([envs.single_action_space.sample() for _ in range(config.num_envs)])
             else:
                 with torch.no_grad():
@@ -337,7 +344,12 @@ def train(config: TrainConfig) -> Path:
             critic_optimizer.step()
 
             if step % config.policy_frequency == 0:
-                actor_loss = -critics[0].q_value(data.observations, actor(data.observations)).mean()
+                policy_actions = actor(data.observations)
+                if config.categorical and config.actor_readout_temperature != 1.0:
+                    readout = torch.softmax(critics[0](data.observations, policy_actions) / config.actor_readout_temperature, dim=1)
+                    actor_loss = -(readout * critics[0].support).sum(dim=1).mean()
+                else:
+                    actor_loss = -critics[0].q_value(data.observations, policy_actions).mean()
                 actor_optimizer.zero_grad()
                 actor_loss.backward()
                 actor_optimizer.step()
@@ -353,6 +365,19 @@ def train(config: TrainConfig) -> Path:
                 writer.add_scalar("critic/q1_abs_target_error", (q_values[0] - scalar_target).abs().mean().item(), step)
                 writer.add_scalar("critic/q2_abs_target_error", (q_values[1] - scalar_target).abs().mean().item(), step)
                 writer.add_scalar("critic/grad_norm", critic_grad_norm.item(), step)
+                if config.categorical and step % (10 * config.log_frequency) == 0:
+                    # 诊断：actor 动作处 critic 预测分布的熵（T=1）与 actor 读到的动作梯度范数
+                    with torch.no_grad():
+                        probs = torch.softmax(critics[0](data.observations, actor(data.observations)), dim=1)
+                        writer.add_scalar("diag/policy_action_entropy",
+                                          (-(probs * probs.clamp_min(1e-12).log()).sum(1)).mean().item(), step)
+                    diag_actions = actor(data.observations).detach().requires_grad_(True)
+                    diag_logits = critics[0](data.observations, diag_actions)
+                    if config.actor_readout_temperature != 1.0:
+                        diag_logits = diag_logits / config.actor_readout_temperature
+                    diag_q = (torch.softmax(diag_logits, dim=1) * critics[0].support).sum()
+                    diag_grad = torch.autograd.grad(diag_q, diag_actions)[0]
+                    writer.add_scalar("diag/actor_readout_action_grad_norm", diag_grad.norm(dim=1).mean().item(), step)
                 writer.add_scalar("target/scalar_mean", scalar_target.mean().item(), step)
                 writer.add_scalar("target/scalar_std", scalar_target.std(unbiased=False).item(), step)
                 writer.add_scalar("system/sps", int(step / max(time.time() - started_at, 1e-9)), step)

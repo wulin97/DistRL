@@ -52,6 +52,7 @@ Data are organized as **algorithm → benchmark → task → experiment**. Each 
 | Main attribution and loss controls | `train.py` | [TD3 tasks](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md) |
 | Gradient routing | `src/return_decomp/gradient_paths.py` | TD3 task → `gradient_routing` |
 | Optimizer and reward scaling | `experiments/online_tests/` | TD3 task → `optimizer` / `reward_scaling` |
+| Checkpoint branching | `experiments/branch/` | TD3 Humanoid-Walk → `checkpoint_branching` |
 | Fixed-data probes and action ranking | `scripts/run_fixed_data_correction.py`, `scripts/action_ranking_probe.py` | [Analysis data](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/analysis/README.md) |
 | SAC attribution | `train_sac.py` | [SAC tasks](https://huggingface.co/UoGLinWU/DistRL/blob/main/sac/README.md) |
 | SuperMimic | `scripts/build_supermimic_assets.py` | [G1 tracking](https://huggingface.co/UoGLinWU/DistRL/tree/main/supermimic/g1_tracking) |
@@ -84,6 +85,7 @@ python scripts/build_supermimic_assets.py
 python scripts/build_reader_examples.py
 python scripts/build_schematics.py
 python scripts/build_mechanism_schematic.py
+python scripts/build_branch_assets.py
 
 # SAC tables and curves
 python scripts/download_data.py --algorithm sac --all

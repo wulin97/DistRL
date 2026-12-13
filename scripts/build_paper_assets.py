@@ -389,7 +389,7 @@ def main():
     ax.set_yscale("log"); ax.set_ylim(.4,12); ax.set_yticks([.5,1,2,5,10]); ax.set_yticklabels(["0.5","1","2","5","10"])
     ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     style_cat(ax,["Cat-Huber\n/ MeanCE","Brier\n/ MeanCE"]); ax.set_xlim(-.6,1.6)
-    ax.set_ylabel("Q-error ratio (tuned step sizes)"); ax.set_title(r"(a) Conditioning ($>1$: CE better)")
+    ax.set_ylabel("Q-error ratio (tuned step sizes)"); ax.set_title(r"(a) Value correction ($>1$: CE better)")
     from matplotlib.lines import Line2D
     h=[Line2D([],[],ls="",marker="o",mfc=OPT_COL["sgd"],mec=OPT_COL["sgd"],ms=4),
        Line2D([],[],ls="",marker="o",mfc="white",mec="#7a7a7a",ms=4)]

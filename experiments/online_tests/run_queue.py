@@ -152,7 +152,12 @@ def main():
                     "nvidia-smi", "-i", slots[k], "--query-gpu=memory.free",
                     "--format=csv,noheader,nounits"], text=True, timeout=10).strip())
             except Exception as exc:
-                free_mib = -1
+                try:   # nvidia-smi 不可用（如驱动与 NVML 版本不匹配）时改用 PyTorch 查询
+                    free_mib = int(subprocess.check_output([
+                        args.python, "-c", "import torch; print(torch.cuda.mem_get_info()[0] // 2**20)"],
+                        text=True, timeout=60, env={**os.environ, "CUDA_VISIBLE_DEVICES": slots[k]}).strip().splitlines()[-1])
+                except Exception:
+                    free_mib = -1
             if free_mib < args.min_free_mib:
                 if time.time() - last_wait >= 60:
                     log_event(event="memory_wait", gpu=slots[k], free_mib=free_mib,

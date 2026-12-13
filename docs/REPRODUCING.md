@@ -59,6 +59,7 @@ python scripts/build_supermimic_assets.py
 python scripts/build_reader_examples.py
 python scripts/build_schematics.py
 python scripts/build_mechanism_schematic.py
+python scripts/build_branch_assets.py
 
 # SAC tables and curves
 python scripts/download_data.py --algorithm sac --all
@@ -79,7 +80,7 @@ python train.py --env-id dm_control/humanoid-walk-v0 \
   --eval-frequency 100000 --eval-episodes 10 --save-model
 ```
 
-Use `train_sac.py` for SAC. Select the saved `config.json` for each experiment's settings. Final policy evaluation tools are `scripts/evaluate_dmc_final.py` and `scripts/evaluate_final_policy_pair.py`.
+A branch continues training from a saved checkpoint with `--init-checkpoint`; see `experiments/branch/README.md`. Use `train_sac.py` for SAC. Select the saved `config.json` for each experiment's settings. Final policy evaluation tools are `scripts/evaluate_dmc_final.py` and `scripts/evaluate_final_policy_pair.py`.
 
 The main TD3 endpoint uses 30 common deterministic reset seeds. Training-curve points use 10 episodes. SAC AUC windows are DMC 50k–500k and HumanoidBench 100k–1M. SuperMimic results are grouped by horizon, method and training seed.
 
