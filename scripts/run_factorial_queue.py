@@ -54,6 +54,18 @@ def jobs(phase: str):
         policy_noise = 0.0
         python = H1_PYTHON
         track = False
+    elif phase in {"e1_dmc_2m", "e1_h1_2m"}:
+        # the Cat-Huber rung of the main attribution on the remaining tasks
+        dmc = phase == "e1_dmc_2m"
+        stage = "factorial-e1-dmc-cat-huber-2m" if dmc else "factorial-e1-h1-cat-huber-2m"
+        env_ids = ([f"dm_control/{task}-v0" for task in ("dog-run", "dog-stand", "dog-trot", "dog-walk",
+                                                          "humanoid-run", "humanoid-walk")] if dmc
+                   else [f"h1hand-{task}-v0" for task in ("pole", "sit_simple", "stand", "walk")])
+        specs = [(env_id, "cat_huber", seed) for env_id in env_ids for seed in range(3)]
+        steps, eval_frequency, save_frequency = 2_000_001, 100_000, 500_000
+        policy_noise = 0.0
+        python = PYTHON if dmc else H1_PYTHON
+        track = False
     elif phase == "e3":
         stage = "factorial-e3-policy-noise-02"
         specs = [(env_id, method, seed)
@@ -120,7 +132,7 @@ def is_complete(job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("e1", "e1_brier", "e2", "e1_h1", "e3",
+    parser.add_argument("phase", choices=("e1", "e1_brier", "e2", "e1_h1", "e1_dmc_2m", "e1_h1_2m", "e3",
                                           "p_paths", "rep_dmc", "rep_h1", "rep_dmc5", "rep_h15"))
     parser.add_argument("--gpu", type=int, required=True, choices=(0, 1))
     parser.add_argument("--max-parallel", type=int, default=2)

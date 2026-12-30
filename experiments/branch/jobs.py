@@ -81,7 +81,13 @@ def smoke_jobs():
     return [_job("stall-hw-s8-200k", l, 1000, "smoke") for l in LOSSES]
 
 
-PHASES = {"adam": adam_jobs, "sgd": sgd_jobs, "early": early_jobs, "early_long": early_long_jobs, "readout": readout_jobs, "smoke": smoke_jobs}
+def rescue_long_jobs():
+    # Brier 250k 起点续训 250k（总步数 500k），只比 MeanCE 与 Brier
+    return [_job(i, l, s, "adamlong", steps=250_001) for i in INSTANCES if i.startswith("rescue")
+            for l in ("mean_ce", "cat_brier") for s in BRANCH_SEEDS]
+
+
+PHASES = {"adam": adam_jobs, "sgd": sgd_jobs, "early": early_jobs, "early_long": early_long_jobs, "rescue_long": rescue_long_jobs, "readout": readout_jobs, "smoke": smoke_jobs}
 
 if __name__ == "__main__":
     for name, fn in PHASES.items():

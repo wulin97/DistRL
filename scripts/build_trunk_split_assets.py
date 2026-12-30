@@ -2,7 +2,7 @@
 """附录 G 补充实验（2026-11-19 服务器结果）的论文表格。
 
 输出：
-- tables/trunk_tasks.tex：五个任务上 CE-Trunk / CE-Trunk-Ctrl / Brier-aux 的 AUC 对比（§5.1）
+- tables/trunk_tasks.tex：五个任务上 Huber+CE / Huber+Huber / Huber+Brier 的 AUC 对比（§5.1）
 - tables/split_tasks.tex：head/trunk 拆分在 Humanoid-Run、H1-Slide 上的结果（附录 G）
 - tables/ranking_trunk.tex：1M 补充 checkpoint 的动作排序 τ（附录 E）
 - outputs/trunk_split_summary.json：正文引用的全部数字
@@ -98,8 +98,8 @@ for name, window, g in TASKS:
     rows.append(cells)
 
 lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
-         r" & \multicolumn{1}{c}{MeanCE} & \multicolumn{1}{c}{CE-Trunk} & \multicolumn{1}{c}{CE-Trunk} & \multicolumn{1}{c}{Brier-aux} \\",
-         r"Task & \multicolumn{1}{c}{$-$ Huber} & \multicolumn{1}{c}{$-$ Huber} & \multicolumn{1}{c}{$-$ Ctrl} & \multicolumn{1}{c}{$-$ CE-Trunk} \\",
+         r" & \multicolumn{1}{c}{MeanCE} & \multicolumn{1}{c}{Huber+CE} & \multicolumn{1}{c}{Huber+CE} & \multicolumn{1}{c}{Huber+Brier} \\",
+         r"Task & \multicolumn{1}{c}{$-$ Huber} & \multicolumn{1}{c}{$-$ Huber} & \multicolumn{1}{c}{$-$ Huber+Huber} & \multicolumn{1}{c}{$-$ Huber+CE} \\",
          r"\midrule"]
 lines += [" & ".join(r) + r" \\" for r in rows]
 lines += [r"\bottomrule", r"\end{tabular}"]
@@ -133,9 +133,9 @@ for name, stage, refs in (("Humanoid-Run", "appg-g1b-split-humanoid-run",
 lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
          r" & \multicolumn{2}{c}{Humanoid-Run} & \multicolumn{2}{c}{H1-Slide} \\",
          r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
-         r"Head / trunk loss & AUC & vs.\ Brier & AUC & vs.\ Brier \\", r"\midrule"]
-for lab, key, dk in (("CE / CE (MeanCE)", "mean_ce", None), ("Brier / Brier (Brier)", "brier", None),
-                     ("Brier / CE", "brier_head_ce_trunk", "bc-brier"), ("CE / Brier", "ce_head_brier_trunk", "cb-brier")):
+         r"Critic & AUC & vs.\ Brier & AUC & vs.\ Brier \\", r"\midrule"]
+for lab, key, dk in (("Both-CE (MeanCE)", "mean_ce", None), ("Both-Brier (Brier)", "brier", None),
+                     ("Shared-CE", "brier_head_ce_trunk", "bc-brier"), ("Output-CE", "ce_head_brier_trunk", "cb-brier")):
     c = [lab]
     for name in ("Humanoid-Run", "H1-Slide"):
         s = summary["split"][name]
@@ -159,7 +159,7 @@ def taus(d, env, m, seeds):
 
 
 lines = [r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
-         r"Task & Huber & MeanCE & CE-Trunk & Ctrl & Brier-aux & CE-Trunk $-$ Ctrl \\", r"\midrule"]
+         r"Task & Huber & MeanCE & Huber+CE & Huber+Huber & Huber+Brier & Huber+CE $-$ Huber+Huber \\", r"\midrule"]
 for name, env in (("H1-Walk", "h1hand-walk"), ("H1-Run", "h1hand-run"), ("H1-Slide", "h1hand-slide")):
     t = {"huber": taus("pilot", env, "huber", range(3)), "mean_ce": taus("pilot", env, "mean_ce", range(3)),
          "ce_trunk": taus("trunk_1m", env, "p1_ce_aux", range(5)), "ctrl": taus("trunk_1m", env, "p1_huber_aux", range(5)),
@@ -182,7 +182,7 @@ print(json.dumps(summary, indent=1))
 
 # ---- 附录：各组 AUC 均值 ± SD ----
 lines = [r"\begin{tabular}{@{}lrrrrr@{}}", r"\toprule",
-         r"Task & Huber & MeanCE & CE-Trunk & Ctrl & Brier-aux \\", r"\midrule"]
+         r"Task & Huber & MeanCE & Huber+CE & Huber+Huber & Huber+Brier \\", r"\midrule"]
 for name, window, g in TASKS:
     c = [name]
     for k in ("huber", "mean_ce", "ce_trunk", "ctrl", "brier_aux"):

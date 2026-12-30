@@ -1,6 +1,6 @@
 # DistRL
 
-Code for **What Makes Distributional RL Work? Disentangling Representation, Loss, and Bellman Backup**.
+Code for **Disentangling the Mechanisms of Distributional RL: Representation, Loss, and Bellman Backup**.
 
 [Experiment data on Hugging Face](https://huggingface.co/UoGLinWU/DistRL) · [Installation and reproduction](docs/REPRODUCING.md)
 
@@ -8,7 +8,7 @@ Code for **What Makes Distributional RL Work? Disentangling Representation, Loss
 
 ![TD3 attribution overview: representation, loss, and Bellman backup, with aggregate performance across 12 tasks](docs/assets/td3-overview.png)
 
-**TD3, 12 tasks:** final-return IQM is 0.748 for Huber, 0.911 for MeanCE and 0.910 for C51 (returns divided by 1,000). [Results and data](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md).
+**TD3, 12 tasks:** final-return IQM is 0.748 for Huber, 0.662 for Cat-Huber, 0.911 for MeanCE and 0.910 for C51 (returns divided by 1,000). Cat-Huber changes only the representation, MeanCE adds the cross-entropy loss, and C51 adds the distributional backup. [Results and data](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md).
 
 <details>
 <summary><strong>TD3 learning curves — DMC and HumanoidBench (12 tasks)</strong></summary>
@@ -49,7 +49,8 @@ Data are organized as **algorithm → benchmark → task → experiment**. Each 
 
 | Experiment | Code | Data |
 | --- | --- | --- |
-| Main attribution and loss controls | `train.py` | [TD3 tasks](https://huggingface.co/UoGLinWU/DistRL/blob/main/td3/README.md) |
+| Main attribution (MSE, Huber, MeanCE, C51) | `train.py` | TD3 task → `main` |
+| Cat-Huber, Brier and HL-Gauss critics | `scripts/run_factorial_queue.py` | TD3 task → `loss_controls` |
 | Gradient routing | `src/return_decomp/gradient_paths.py` | TD3 task → `gradient_routing` |
 | Optimizer and reward scaling | `experiments/online_tests/` | TD3 task → `optimizer` / `reward_scaling` |
 | Checkpoint branching | `experiments/branch/` | TD3 Humanoid-Walk → `checkpoint_branching` |
@@ -86,6 +87,9 @@ python scripts/build_reader_examples.py
 python scripts/build_schematics.py
 python scripts/build_mechanism_schematic.py
 python scripts/build_branch_assets.py
+python scripts/routing_data.py
+python scripts/summarize_ladder.py
+python scripts/build_main_returns.py
 
 # SAC tables and curves
 python scripts/download_data.py --algorithm sac --all

@@ -27,6 +27,8 @@ def checkpoint_path(env_id: str, method: str, seed: int) -> Path:
         if env_id not in ("dm_control/dog-run-v0", "dm_control/humanoid-run-v0"):
             raise ValueError(f"No E2 HL-Gauss run planned for {env_id}")
         stage = "factorial-e2-hl-gauss-2m"
+    elif method == "cat_huber":
+        stage = "factorial-e1-dmc-cat-huber-2m"
     else:
         stage = "confirmatory-core3" if env_id == "dm_control/dog-run-v0" else "confirmatory-dmc3"
     safe_env = env_id.replace("/", "_")
@@ -41,7 +43,7 @@ def checkpoint_path(env_id: str, method: str, seed: int) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env-id", required=True, choices=TASKS)
-    parser.add_argument("--method", required=True, choices=(*METHODS, "hl_gauss"))
+    parser.add_argument("--method", required=True, choices=(*METHODS, "hl_gauss", "cat_huber"))
     parser.add_argument("--seed", required=True, type=int, choices=(0, 1, 2))
     parser.add_argument("--episodes", type=int, default=30)
     args = parser.parse_args()

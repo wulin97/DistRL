@@ -60,6 +60,9 @@ python scripts/build_reader_examples.py
 python scripts/build_schematics.py
 python scripts/build_mechanism_schematic.py
 python scripts/build_branch_assets.py
+python scripts/routing_data.py
+python scripts/summarize_ladder.py
+python scripts/build_main_returns.py
 
 # SAC tables and curves
 python scripts/download_data.py --algorithm sac --all
@@ -79,6 +82,8 @@ python train.py --env-id dm_control/humanoid-walk-v0 \
   --total-timesteps 2000001 --num-envs 8 \
   --eval-frequency 100000 --eval-episodes 10 --save-model
 ```
+
+The Cat-Huber critics of the main comparison use the same settings with `--critic-variant cat_huber`. `scripts/run_factorial_queue.py` lists them as phases `e1_dmc_2m`, `e1_h1` and `e1_h1_2m`; add `--dry-run` to print the commands.
 
 A branch continues training from a saved checkpoint with `--init-checkpoint`; see `experiments/branch/README.md`. Use `train_sac.py` for SAC. Select the saved `config.json` for each experiment's settings. Final policy evaluation tools are `scripts/evaluate_dmc_final.py` and `scripts/evaluate_final_policy_pair.py`.
 

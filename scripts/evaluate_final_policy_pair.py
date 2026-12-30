@@ -24,6 +24,8 @@ DEFAULT_OUT = ROOT / "outputs/mechanism_followup/final_policy_pair"
 
 def final_checkpoint(env_id: str, method: str, seed: int) -> Path:
     stage = "confirmatory-core3" if env_id == "h1hand-pole-v0" else "confirmatory-h1-3"
+    if method == "cat_huber":
+        stage = "factorial-e1-h1-cat-huber-2m"
     safe_env = env_id.replace("/", "_")
     pattern = f"{stage}__{safe_env}__{method}__seed{seed}__*"
     paths = [p / "step_002000000.pt" for p in (ROOT / "outputs/checkpoints").glob(pattern)]
@@ -100,7 +102,7 @@ def q_neighborhood(actor, critic, states: np.ndarray, noise_scale: float,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env-id", required=True, choices=H1_TASKS)
-    parser.add_argument("--method", required=True, choices=METHODS)
+    parser.add_argument("--method", required=True, choices=(*METHODS, "cat_huber"))
     parser.add_argument("--seed", type=int, required=True, choices=(0, 1, 2))
     parser.add_argument("--episodes", type=int, default=30)
     parser.add_argument("--states", type=int, default=512)

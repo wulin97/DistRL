@@ -3,7 +3,6 @@
 
 数据：outputs/supermimic_5seed/summaries（服务器导出的五 seed 汇总，H=16/32 × MSE/MeanCE × seeds 0–4）。
 输出：
-- figures/supermimic.pdf：在线训练回报曲线（两个 horizon）与逐 seed 配对差值
 - tables/supermimic.tex：配对差值表（附录）
 - outputs/supermimic_5seed/paper_summary.json
 统计单位是训练 seed；动作与 RSI 回合是重复评估，不算额外 seed。
@@ -79,38 +78,6 @@ for label, fn, dig, higher in ROWS[:3]:
 summary["interaction_16_minus_32"] = inter
 (ROOT / "outputs/supermimic_5seed/paper_summary.json").write_text(json.dumps(summary, indent=1))
 
-# ---- 图：学习曲线 + 逐 seed 配对差值 ----
-curves = {}
-for r in csv.DictReader(open(SUM / "training_and_clean/learning_curves_by_seed.csv")):
-    curves.setdefault((int(r["horizon"]), r["variant"], int(r["seed"])), []).append((int(r["iteration"]), float(r["smoothed_online_return"])))
-
-fig, (axr, axd) = plt.subplots(1, 2, figsize=(A.TEXTWIDTH, 1.7), gridspec_kw=dict(wspace=.28))
-col = {"mse": A.COLORS["mse"], "meance": A.COLORS["mean_ce"]}
-ls = {16: "-", 32: (0, (3, 1.6))}
-hcol = {16: A.COLORS["mean_ce"], 32: "#1F5A96"}
-for H in (16, 32):
-    xs = np.array([i for i, _ in sorted(curves[(H, "mse", 0)])]) / 1000
-    ys = {v: np.array([[y for _, y in sorted(curves[(H, v, s)])] for s in SEEDS]) for v in ("mse", "meance")}
-    for v in ("mse", "meance"):
-        mm, ss = ys[v].mean(0), ys[v].std(0, ddof=1)
-        axr.plot(xs, mm, color=col[v], lw=1.0, ls=ls[H])
-        axr.fill_between(xs, mm - ss, mm + ss, color=col[v], alpha=.15, lw=0)
-    d = ys["meance"] - ys["mse"]
-    m, sd = d.mean(0), d.std(0, ddof=1)
-    axd.plot(xs, m, color=hcol[H], lw=1.0, label=f"$H={H}$", zorder=3)
-    axd.fill_between(xs, m - sd, m + sd, color=hcol[H], alpha=.18, lw=0, zorder=2)
-from matplotlib.lines import Line2D
-axr.legend(handles=[Line2D([], [], color=col["mse"], lw=1.2, label="MSE"),
-                    Line2D([], [], color=col["meance"], lw=1.2, label="MeanCE"),
-                    Line2D([], [], color="#555555", lw=1.0, ls="-", label="$H=16$"),
-                    Line2D([], [], color="#555555", lw=1.0, ls=ls[32], label="$H=32$")],
-           frameon=False, fontsize=6, loc="lower right", ncol=2, handlelength=1.8, columnspacing=.8)
-axr.set_ylim(0, 45); axr.set_xlabel("Iteration (k)"); axr.set_ylabel("Online training return")
-axr.set_title("(a) Training return", fontsize=8.2)
-axd.axhline(0, color="#999999", lw=.6, ls="--", zorder=1)
-axd.set_ylim(-4, 4.5); axd.set_xlabel("Iteration (k)"); axd.set_ylabel("MeanCE $-$ MSE")
-axd.set_title("(b) Paired difference", fontsize=8.2)
-axd.legend(frameon=False, fontsize=6.5, loc="upper right")
-A.save(fig, "supermimic")
+# 图 supermimic.pdf 由 build_paper_figures.py 的 fig_supermimic() 生成
 print(json.dumps({k: {H: round(v[H]["mean"], 4) for H in (16, 32)} for k, v in summary.items() if k != "interaction_16_minus_32"}, indent=1))
 print({k: (round(v["mean"], 4), v["pos"]) for k, v in inter.items()})

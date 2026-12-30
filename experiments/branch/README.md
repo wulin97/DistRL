@@ -6,6 +6,7 @@ TD3 on Humanoid-Walk. Each branch starts from a saved checkpoint (actor, both cr
 | --- | --- | ---: | --- | --- | ---: |
 | Late (`stall-*`) | MeanCE 4 @250k, 6 @300k, 8 @200k | 150k | 3 | 1000–1004 | 45 |
 | Rescue (`rescue-*`) | Brier 0, 1, 7 @250k | 150k | 3 | 1000–1004 | 45 |
+| Rescue, extended (`adamlong-rescue`) | Brier 0, 1, 7 @250k | 250k | MeanCE, Brier | 1000–1004 | 30 |
 | Early (`early-*`) | MeanCE 4, 6, 8 @50k, 100k, 150k | 150k | 3 | 1000–1004 | 135 |
 | Early, extended (`adamlong`) | MeanCE 4, 6, 8 @50k, 100k, 150k | 400k | 3 | 1000–1004 | 135 |
 | Readout diagnostic (`readoutT5`) | MeanCE 4, 6, 8 @50k, 100k, 150k | 400k | Cat-Huber; MeanCE @100k | 1000–1004 | 60 |
@@ -32,7 +33,7 @@ python train.py --env-id dm_control/humanoid-walk-v0 --critic-variant cat_brier 
   --eval-frequency 10000 --eval-episodes 10 --v-min -10 --v-max 40 --save-model
 ```
 
-The full matrix, with `jobs.py` phases `adam`, `early`, `early_long` and `readout`:
+The full matrix, with `jobs.py` phases `adam`, `early`, `early_long`, `rescue_long` and `readout`:
 
 ```bash
 python experiments/online_tests/run_queue.py --jobs experiments/branch/jobs.py \
@@ -44,10 +45,10 @@ python experiments/online_tests/curves.py
 
 ```bash
 python experiments/branch/mediators.py      # after the adam phase: p^T m and trunk effective rank
-python scripts/build_branch_assets.py       # paper/figures/branch_stages.pdf, branch tables
+python scripts/build_branch_assets.py       # paper/figures/training_ways.pdf, branch tables
 ```
 
-`build_branch_assets.py` reads `outputs/theory_probe/branch_adam_curves_all.json` and `branch_adamlong_curves.json`, included in `download_data.py --analysis`.
+`build_branch_assets.py` reads `branch_adam_curves_all.json`, `branch_adamlong_curves.json` and `branch_rescue250_curves.json` in `outputs/theory_probe/`, included in `download_data.py --analysis`. `build_paper_figures.py` plots the curves together with the source runs before each checkpoint (`branch_source_curves.json`, from `scripts/extract_branch_sources.py`) and training from scratch (`scratch_curves.json`, from `scripts/extract_scratch_curves.py`).
 
 Relative AUC is the mean AUC of the five branch seeds of a loss divided by that of MeanCE. AUC averages the 10-episode evaluation return every 10k steps from 10k to the branch end; takeoff means a final return above 200.
 

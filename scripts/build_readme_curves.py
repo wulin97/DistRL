@@ -13,9 +13,9 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 import numpy as np
 
-COLORS = {'mse': '#8C8C8C', 'huber': '#E69F00', 'cat_brier': '#9B9C2D',
+COLORS = {'mse': '#8C8C8C', 'huber': '#E69F00', 'cat_huber': '#7B2D8E', 'cat_brier': '#9B9C2D',
           'mean_ce': '#C73E1D', 'c51': '#3182BD'}
-LABELS = {'mse': 'MSE', 'huber': 'Huber', 'cat_brier': 'Brier',
+LABELS = {'mse': 'MSE', 'huber': 'Huber', 'cat_huber': 'Cat-Huber', 'cat_brier': 'Brier',
           'mean_ce': 'MeanCE', 'c51': 'C51'}
 
 
@@ -79,7 +79,7 @@ def main():
     td3 = json.loads(args.td3_curves.read_text())
     td3 = {task: {method: [r['curve'] for r in records]
                   for method, records in methods.items()} for task, methods in td3.items()}
-    render(td3, ['mse', 'huber', 'mean_ce', 'c51'], args.output_dir / 'td3-learning-curves.png')
+    render(td3, ['mse', 'huber', 'cat_huber', 'mean_ce', 'c51'], args.output_dir / 'td3-learning-curves.png')
     archive = json.loads(args.sac_curves.read_text())
     sac = {}
     for task in sorted({r['job']['env_id'] for r in archive.values()}):

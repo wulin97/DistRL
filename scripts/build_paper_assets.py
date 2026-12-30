@@ -20,8 +20,8 @@ SOURCES = {}
 METHODS = ("mse","huber","mean_ce","c51")
 NAMES = {"mse":"MSE","huber":"Huber","cat_huber":"Cat-Huber","cat_brier":"Brier",
          "mean_ce":"MeanCE","c51":"C51","hl_gauss":"HL-Gauss",
-         "p1_ce_aux":"CE-Trunk","p1_huber_aux":"CE-Trunk-Ctrl","p2_split":"CE-Head",
-         "split_brier_head_ce_trunk":"Brier-Head/CE-Trunk","split_ce_head_brier_trunk":"CE-Head/Brier-Trunk"}
+         "p1_ce_aux":"Huber+CE","p1_huber_aux":"Huber+Huber","p2_split":"Shared-Huber",
+         "split_brier_head_ce_trunk":"Shared-CE","split_ce_head_brier_trunk":"Output-CE"}
 # 统一配色：MeanCE（核心探针）与 C51 用最醒目的红/蓝，标量基线用灰/橙。
 COLORS = {"mse":"#8C8C8C","huber":"#E69F00","cat_huber":"#7B2D8E","cat_brier":"#9B9C2D",
           "mean_ce":"#C73E1D","c51":"#3182BD","hl_gauss":"#2DB757",
@@ -92,7 +92,7 @@ def table(name,headers,data,groups=None):
 
 # 正文数据图统一坐标框高度：按 \linewidth 排版后，主坐标框高度 = FRAME_RATIO × 版心宽
 FRAME_RATIO = .32
-FRAME_FIGS = {"reader_examples", "e0_iqm_poi", "loss_decomposition_auc", "supermimic", "gradient_paths",
+FRAME_FIGS = {"reader_examples", "e0_iqm_poi", "gradient_paths",
               "probe_summary", "online_tests", "action_ranking"}
 
 def fit_frame(fig, ratio=FRAME_RATIO):
@@ -109,13 +109,12 @@ def save(fig,name):
     if name in FRAME_FIGS: fit_frame(fig)
     fig.savefig(FIG/(name+".pdf"),bbox_inches="tight",pad_inches=.02); plt.close(fig)
 
-def curve_grid(panels, methods, name, xlabel, ylabel=r"Return / 1000", ncol=4):
+def curve_grid(panels, methods, name, xlabel, ylabel=r"Return / 1000", ncol=4, ph=.9, gap=.4):
     """学习曲线网格：每行四个任务，统一线宽、色带、刻度和顶部图例。
     panels: [(title, {method: (x, mean, lo, hi)})]"""
     from matplotlib.ticker import MaxNLocator, StrMethodFormatter
     nrow = (len(panels) + ncol - 1) // ncol
-    ph, top, bot = .9, .38, .36                  # 每行坐标框高度、顶部图例、底部 x 标签（英寸）
-    gap = .4
+    top, bot = .38, .36                  # 每行坐标框高度、顶部图例、底部 x 标签（英寸）
     H = top + nrow * ph + (nrow - 1) * gap + bot
     fig, axes = plt.subplots(nrow, ncol, figsize=(TEXTWIDTH, H), squeeze=False,
                              gridspec_kw=dict(left=.085, right=.99, top=1 - top / H, bottom=bot / H,
@@ -205,7 +204,7 @@ def main():
           [[NAMES[m]]+[str(e1["methods"][m]["success_counts"][str(t)])+"/10" for t in (100,200,300)]+
            [interval({"estimate":e1["methods"][m]["auc_mean"],
                       "ci95":e1["methods"][m]["auc_mean_ci95_seed_bootstrap"]},2)] for m in ("mse",*loss)])
-    table("cross_task_differences",["Task","MeanCE $-$ Cat-Huber","MeanCE $-$ Brier","CE-Trunk $-$ Huber"],
+    table("cross_task_differences",["Task","MeanCE $-$ Cat-Huber","MeanCE $-$ Brier","Huber+CE $-$ Huber"],
           [[task(d["env_id"])]+[interval(d["auc_differences"][c],2,True)
             for c in ("mean_ce_minus_cat_huber","mean_ce_minus_cat_brier","p1_ce_aux_minus_huber")] for d in reps])
     pm=("huber","p1_huber_aux","p1_ce_aux","p2_split","mean_ce")
@@ -305,7 +304,7 @@ def main():
     for i,r in enumerate(cs): errorbar(axes[1],i,r,COLORS["p1_ce_aux"],size=4.8)
     axes[1].axhline(0,lw=.7,color="#555555",ls=(0,(3,2)),zorder=1)
     style_cat(axes[1],["H.-Walk","H.-Run","H1-Slide"])
-    axes[1].set(title="CE-Trunk $-$ Huber",ylabel="AUC difference"); axes[1].set_xlim(-.5,2.5)
+    axes[1].set(title="Huber+CE $-$ Huber",ylabel="AUC difference"); axes[1].set_xlim(-.5,2.5)
     save(fig,"gradient_paths")
 
     # ---------------- 图：HL-Gauss ----------------
@@ -389,7 +388,7 @@ def main():
     ax.set_yscale("log"); ax.set_ylim(.4,12); ax.set_yticks([.5,1,2,5,10]); ax.set_yticklabels(["0.5","1","2","5","10"])
     ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     style_cat(ax,["Cat-Huber\n/ MeanCE","Brier\n/ MeanCE"]); ax.set_xlim(-.6,1.6)
-    ax.set_ylabel("Q-error ratio (tuned step sizes)"); ax.set_title(r"(a) Value correction ($>1$: CE better)")
+    ax.set_ylabel("Q-error ratio (tuned learning rates)"); ax.set_title(r"(a) Value correction ($>1$: CE better)")
     from matplotlib.lines import Line2D
     h=[Line2D([],[],ls="",marker="o",mfc=OPT_COL["sgd"],mec=OPT_COL["sgd"],ms=4),
        Line2D([],[],ls="",marker="o",mfc="white",mec="#7a7a7a",ms=4)]
@@ -420,10 +419,10 @@ def main():
     fig,axes=plt.subplots(1,2,figsize=(TEXTWIDTH,2.3),gridspec_kw={"width_ratios":[1.55,1]},constrained_layout=True)
     fig.get_layout_engine().set(wspace=.05,w_pad=.03)
     ax=axes[0]
-    split_groups=[("mean_ce",refs["mean_ce"],"CE/CE"),("cat_brier",refs["cat_brier"],"Brier/Brier"),
-                  ("split_brier_head_ce_trunk",appg_auc("appg-g1b-split","split_brier_head_ce_trunk"),"Brier/CE"),
-                  ("split_ce_head_brier_trunk",appg_auc("appg-g1b-split","split_ce_head_brier_trunk"),"CE/Brier"),
-                  ("p2_split",refs["p2_split"],"CE/Huber")]
+    split_groups=[("mean_ce",refs["mean_ce"],"Both-CE (MeanCE)"),("cat_brier",refs["cat_brier"],"Both-Brier (Brier)"),
+                  ("split_brier_head_ce_trunk",appg_auc("appg-g1b-split","split_brier_head_ce_trunk"),"Shared-CE"),
+                  ("split_ce_head_brier_trunk",appg_auc("appg-g1b-split","split_ce_head_brier_trunk"),"Output-CE"),
+                  ("p2_split",refs["p2_split"],"Shared-Huber")]
     for i,(m,vals,_) in enumerate(split_groups):
         strip(ax,i,vals,COLORS[m])
         lo,hi=np.percentile(np.random.default_rng(0).choice(vals,(10000,len(vals))).mean(1),[2.5,97.5])
@@ -503,10 +502,12 @@ def main():
             stage=("confirmatory-core3" if t in ("dm_control/dog-run-v0","h1hand-pole-v0") else
                    "confirmatory-dmc3" if t.startswith("dm_control/") else "confirmatory-h1-3")
             cache[t]={}
-            for m in METHODS:
+            for m in METHODS+("cat_huber",):
                 cache[t][m]=[]
+                run_stage=(("factorial-e1-dmc-cat-huber-2m" if t.startswith("dm_control/") else "factorial-e1-h1-cat-huber-2m")
+                           if m=="cat_huber" else stage)
                 for seed in range(3):
-                    dirs=[r for r in (ROOT/"outputs/runs").glob(f"{stage}__{t.replace('/','_')}__{m}__seed{seed}__*")
+                    dirs=[r for r in (ROOT/"outputs/runs").glob(f"{run_stage}__{t.replace('/','_')}__{m}__seed{seed}__*")
                           if (ROOT/"outputs/checkpoints"/r.name/"step_002000001.pt").is_file()]
                     if len(dirs)!=1: raise ValueError((t,m,seed,dirs))
                     run=dirs[0]; record(run/"config.json"); curve=curve_from_events(run)
@@ -520,11 +521,11 @@ def main():
     panels=[]
     for t in e0["tasks"]:
         d={}
-        for m in METHODS:
+        for m in ("mse","huber","cat_huber","mean_ce","c51"):
             ys=np.array([[r["curve"][str(k)] for k in grid] for r in cache[t][m]])/1000
-            d[m]=(x,ys.mean(0),ys.min(0),ys.max(0))
+            mu,sd=ys.mean(0),ys.std(0,ddof=1); d[m]=(x,mu,mu-sd,mu+sd)
         panels.append((curve_title(t),d))
-    curve_grid(panels,METHODS,"learning_curves","Vector steps (M)")
+    curve_grid(panels,("mse","huber","cat_huber","mean_ce","c51"),"learning_curves","Steps (M)",ph=.66,gap=.34)
     (OUT/"assets_manifest.json").write_text(json.dumps({
         "generator":"scripts/build_paper_assets.py","sources_sha256":SOURCES,
         "figures":sorted(p.name for p in FIG.glob("*.pdf")),

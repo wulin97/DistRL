@@ -63,12 +63,12 @@ A.save(fig, "gradient_routing_schematic")
 CE = r"\textcolor{cered}{CE}"
 rows = [("Huber", "scalar", "Huber", "Huber"),
         ("MeanCE", "categorical", CE, CE),
-        ("CE-Trunk", "scalar", r"Huber $+\,\kappa$\," + CE, r"Huber; aux.\ $\kappa$\," + CE),
-        ("CE-Trunk-Ctrl", "scalar", r"Huber $+\,\kappa$\,Exp-Huber", r"Huber; aux.\ $\kappa$\,Exp-Huber"),
-        ("Brier-aux", "scalar", r"Huber $+\,\kappa$\,Brier", r"Huber; aux.\ $\kappa$\,Brier"),
-        ("CE-Head", "categorical", "Exp-Huber", CE),
-        ("Brier head / CE trunk", "categorical", CE, "Brier"),
-        ("CE head / Brier trunk", "categorical", "Brier", CE)]
+        ("Huber+CE", "scalar", r"Huber $+\,\kappa$\," + CE, r"Huber; aux.\ $\kappa$\," + CE),
+        ("Huber+Huber", "scalar", r"Huber $+\,\kappa$\,Exp-Huber", r"Huber; aux.\ $\kappa$\,Exp-Huber"),
+        ("Huber+Brier", "scalar", r"Huber $+\,\kappa$\,Brier", r"Huber; aux.\ $\kappa$\,Brier"),
+        ("Shared-Huber", "categorical", "Exp-Huber", CE),
+        ("Shared-CE", "categorical", CE, "Brier"),
+        ("Output-CE", "categorical", "Brier", CE)]
 lines = [r"\begin{tabular}{@{}llll@{}}", r"\toprule",
          r"Variant & Control head & Trunk update & Head update \\", r"\midrule"]
 lines += [" & ".join(r) + r" \\" for r in rows]
