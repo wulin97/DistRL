@@ -1,5 +1,9 @@
 # DistRL
 
+### 🌐 Project page: [wulin97.github.io/distrl](https://wulin97.github.io/distrl)
+
+Videos of the trained agents and interactive figures.
+
 Code for **Disentangling the Mechanisms of Distributional RL: Representation, Loss, and Bellman Backup**.
 
 [Experiment data on Hugging Face](https://huggingface.co/UoGLinWU/DistRL) · [Installation and reproduction](docs/REPRODUCING.md)
